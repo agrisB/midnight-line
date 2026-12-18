@@ -23,8 +23,8 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-appl
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,#map:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#app{height:100vh;height:100dvh;display:grid;grid-template-areas:"map" "panel";grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 0fr;transition:grid-template-rows .35s ease,grid-template-columns .35s ease;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#app.open{grid-template-rows:minmax(0,1fr) .9fr}
+#app{height:100vh;height:100dvh;display:grid;grid-template-areas:"map" "panel";grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,0fr);transition:grid-template-rows .35s ease,grid-template-columns .35s ease;overflow:hidden}
+#app.open{grid-template-rows:minmax(0,1fr) minmax(0,.9fr)}
 @media (orientation:landscape) and (min-width:560px){#app,#app.open{grid-template-areas:"map panel";grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) 0px}#app.open{grid-template-columns:minmax(0,1fr) min(380px,42vw)}}
 @media (orientation:landscape) and (min-width:1024px) and (min-height:600px){#app,#app.open{grid-template-areas:"map" "panel";grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 0px}#app.open{grid-template-rows:minmax(0,1fr) max(230px,calc(100dvh - 40.56vw))}}
 </style>
@@ -38,17 +38,17 @@ button:focus-visible,#map:focus-visible{outline:2px solid var(--gold);outline-of
 #map{grid-area:map;position:relative;overflow:hidden;touch-action:none;background:var(--bg);user-select:none;-webkit-user-select:none}
 #map canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .glass{background:rgba(8,14,28,.84);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--edge)}
-#bar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:4px;padding:5px;border-radius:14px;max-width:calc(100% - 16px)}
+#bar{position:absolute;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;padding:5px;border-radius:14px;max-width:calc(100% - 16px)}
 #bar button,#zoom button{min-height:44px;min-width:44px;border:0;border-radius:10px;background:transparent;font-weight:700;font-size:15px;white-space:nowrap;padding:0 12px}
 #bar button:hover,#zoom button:hover{background:rgba(255,255,255,.08)}
 #bar .on{background:var(--ink);color:#0b1222}
 #bar .on:hover{background:var(--ink)}
 #bNye{color:var(--gold)}
 #bNye.on{background:var(--gold);color:#1a1405}
-#zoom{position:absolute;right:10px;top:10px;display:grid;gap:4px;padding:4px;border-radius:14px}
+#zoom{position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));display:grid;gap:4px;padding:4px;border-radius:14px}
 #zoom button{padding:0;font-size:22px;display:grid;place-items:center}
 #zoom button[aria-pressed=true]{background:var(--red);color:#fff}
-#tl{position:absolute;left:10px;top:10px;display:grid;gap:8px;justify-items:start;max-width:min(330px,calc(100% - 80px))}
+#tl{position:absolute;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));display:grid;gap:8px;justify-items:start;max-width:min(330px,calc(100% - 80px))}
 #hud{border-radius:14px;padding:8px 12px 9px;line-height:1.3;pointer-events:none}
 #hud .r{display:flex;align-items:baseline;justify-content:space-between;gap:14px}
 h1{margin:0;font-size:19px;font-weight:800;white-space:nowrap}
@@ -68,7 +68,7 @@ h1 i{font-style:normal;color:var(--red)}
 #card b{font-size:17px}
 #card p{margin:4px 0 0;color:var(--mute)}
 #card .x{position:absolute;right:2px;top:2px;width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--mute)}
-#toast{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);background:var(--gold);color:#1a1405;font-weight:800;font-size:18px;padding:8px 16px;border-radius:12px;white-space:nowrap;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis}
+#toast{position:absolute;left:50%;bottom:calc(72px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--gold);color:#1a1405;font-weight:800;font-size:18px;padding:8px 16px;border-radius:12px;white-space:nowrap;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px}
 #bInfo{display:flex;align-items:center;gap:5px}
 @media (max-width:420px){#bar{gap:2px;padding:4px}#bar button{padding:0 7px;font-size:14px}}
@@ -103,9 +103,9 @@ h1 i{font-style:normal;color:var(--red)}
 </main>
 
 <style>
-#panel{grid-area:panel;overflow-y:auto;padding:12px 16px 28px;border-top:1px solid var(--edge);-webkit-overflow-scrolling:touch;visibility:hidden;transition:visibility 0s .35s}
+#panel{grid-area:panel;overflow-y:auto;padding:12px 16px calc(28px + env(safe-area-inset-bottom));border-top:1px solid var(--edge);-webkit-overflow-scrolling:touch;visibility:hidden;transition:visibility 0s .35s}
 #app.open #panel{visibility:visible;transition:none}
-@media (orientation:landscape) and (min-width:560px){#panel{border-top:0;border-left:1px solid var(--edge);padding:14px 18px 24px}}
+@media (orientation:landscape) and (min-width:560px){#panel{border-top:0;border-left:1px solid var(--edge);padding:calc(14px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) 18px}}
 .col:first-child>h2:first-child{margin-top:4px}
 @media (orientation:landscape) and (min-width:1024px) and (min-height:600px){
 #panel{border-left:0;border-top:1px solid var(--edge);padding:18px 28px 10px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:0 32px;overflow:hidden}
@@ -313,7 +313,7 @@ function clampV(){
   V.cy=vh>=HH?(YT+YB)/2:Math.min(Math.max(V.cy,YT+vh/2),YB-vh/2);
 }
 let userFollow=false,obst=[];
-const fitScale=()=>{const{fw,fh}=scales();return fw*HH>=.85*H?fw:fh};
+const fitScale=()=>{const{fw,fh}=scales();return Math.max(fw,fh)};   // always fill the screen; pinch out for the whole world
 function autoFollow(){
   if(!userFollow){const f=V.s*360>W*1.02;if(f!==V.follow){V.follow=f;if(!f)V.cx=15}}
   if(V.follow&&st)V.cx=solar(st.t).lon;
