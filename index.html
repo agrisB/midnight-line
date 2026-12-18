@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Midnight line</title>
-<meta name="claude:search" content="A live world map of official time zones with a red line marking solar midnight as it sweeps west. Zones are tinted by the calendar date they are on, and the ones in their midnight hour glow. On New Year's Eve the map splits into old year, new year and the zones celebrating right now, with fireworks. Pan, pinch-zoom, tap a zone or speed up time; a time zone clock, date line and New Year countdown map.">
+<meta name="claude:search" content="A live world map of official time zones with a red line marking solar midnight as it sweeps west. Zones are tinted by the calendar date they are on, and the ones in their midnight hour glow. On New Year's Eve the map splits into old year, new year and the zones celebrating right now, with fireworks. An optional day and night view shades the night side and marks where the Sun and Moon are overhead. Pan, pinch-zoom, tap a zone or speed up time; a time zone clock, date line and New Year countdown map.">
 <link rel="icon" type="image/png" href="icons/favicon.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -48,6 +48,7 @@ button:focus-visible,#map:focus-visible{outline:2px solid var(--gold);outline-of
 #zoom{position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));display:grid;gap:4px;padding:4px;border-radius:14px}
 #zoom button{padding:0;font-size:22px;display:grid;place-items:center}
 #zoom button[aria-pressed=true]{background:var(--red);color:#fff}
+#zoom #bDN[aria-pressed=true]{background:var(--gold);color:#1a1405}
 #tl{position:absolute;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));display:grid;gap:8px;justify-items:start;max-width:min(330px,calc(100% - 80px))}
 #hud{border-radius:14px;padding:8px 12px 9px;line-height:1.3;pointer-events:none}
 #hud .r{display:flex;align-items:baseline;justify-content:space-between;gap:14px}
@@ -91,6 +92,7 @@ h1 i{font-style:normal;color:var(--red)}
     <button id="bIn" aria-label="Zoom in">+</button>
     <button id="bOut" aria-label="Zoom out">&minus;</button>
     <button id="bFollow" aria-label="Keep the midnight line centred" aria-pressed="false" title="Follow the midnight line"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button>
+    <button id="bDN" aria-label="Show day and night" aria-pressed="false" title="Day and night"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></button>
   </div>
   <div id="bar" class="glass" role="toolbar" aria-label="Time controls">
     <button id="bLive" class="on">Live</button>
@@ -120,6 +122,9 @@ h1 i{font-style:normal;color:var(--red)}
 .seg{display:inline-flex;gap:3px;padding:3px;border:1px solid var(--edge);border-radius:12px;margin:4px 0 2px}
 .seg button{min-height:44px;padding:0 14px;border:0;border-radius:9px;background:none;font-weight:700;font-size:15px;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--ink);color:#0b1222}
+.leg i.dn{background:linear-gradient(90deg,rgba(255,244,214,.6),rgba(2,5,16,.95))}
+.leg i.sun{width:18px;height:18px;border-radius:50%;margin-left:2px;background:#ffd25a;box-shadow:0 0 0 3px rgba(255,210,90,.3)}
+.leg i.moon{width:16px;height:16px;border-radius:50%;margin-left:3px;background:linear-gradient(90deg,#3a4766 50%,#f1f4fb 50%)}
 .row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;align-items:center;width:100%;text-align:start;padding:10px 12px;margin:0 0 8px;border-radius:12px;background:var(--card);border:1px solid var(--edge)}
 .row .t{grid-row:span 2;font-size:30px;font-weight:800;line-height:1}
 .row .z{font-weight:800}
@@ -146,6 +151,8 @@ h1 i{font-style:normal;color:var(--red)}
   <h2>Clock</h2>
   <p class="you" id="you"></p>
   <div class="seg" role="group" aria-label="Clock shows"><button id="cLocal" aria-pressed="true">Local time</button><button id="cUTC" aria-pressed="false">UTC</button></div>
+  <h2>Map view</h2>
+  <div class="seg" role="group" aria-label="Map view"><button id="vTZ" aria-pressed="true">Time zones</button><button id="vDN" aria-pressed="false">Day &amp; night</button></div>
   <div id="nye" class="nye" hidden></div>
   </div>
   <div class="col">
@@ -243,8 +250,55 @@ function solar(t){
   return {lon,eot};
 }
 
+/* Point where the Sun is overhead: opposite the solar-midnight meridian, at the solar declination */
+const RAD=Math.PI/180;
+function sunPos(t){
+  const d=new Date(t),N=(t-Date.UTC(d.getUTCFullYear(),0,1))/86400000,g=2*Math.PI/365.24;
+  const decl=-Math.asin(.39779*Math.cos(g*(N+10)+.0334*Math.sin(g*(N-2))));
+  let lon=solar(t).lon+180;lon=((lon+180)%360+360)%360-180;
+  return {lat:decl/RAD,lon,decl};
+}
+/* Point where the Moon is overhead (low-precision lunar theory, ~0.3°) and its phase */
+function moonPos(t){
+  const d=t/86400000-10957.5,s=x=>Math.sin(x*RAD);
+  const Lp=218.316+13.176396*d,Mp=134.963+13.064993*d,F=93.272+13.22935*d,D=297.85+12.190749*d,M=357.529+.98560028*d;
+  const lam=Lp+6.289*s(Mp)+1.274*s(2*D-Mp)+.658*s(2*D)+.214*s(2*Mp)-.186*s(M)-.114*s(2*F);
+  const bet=5.128*s(F)+.281*s(Mp+F)+.278*s(Mp-F)+.173*s(2*D-F);
+  const e=(23.439-4e-7*d)*RAD,l=lam*RAD,b=bet*RAD;
+  const ra=Math.atan2(Math.sin(l)*Math.cos(e)-Math.tan(b)*Math.sin(e),Math.cos(l));
+  const dec=Math.asin(Math.sin(b)*Math.cos(e)+Math.cos(b)*Math.sin(e)*Math.sin(l));
+  let lon=ra/RAD-(280.46061837+360.98564736629*d);lon=((lon+180)%360+360)%360-180;
+  const ga=357.528+.9856003*d,ls=280.46+.9856474*d+1.915*s(ga)+.02*s(2*ga),el=((lam-ls)%360+360)%360;
+  return {lat:dec/RAD,lon,frac:(1-Math.cos(el*RAD))/2,waxing:el<180};
+}
+const fmtLat=l=>Math.abs(l).toFixed(1)+'°'+(l>=0?' N':' S');
+/* Day/night layer: a 0.5° grid of sun elevation, lighter by day, darker by night, soft through twilight */
+const SW=720,SH=360,shade=document.createElement('canvas');shade.width=SW;shade.height=SH;
+const shCtx=shade.getContext('2d'),shImg=shCtx.createImageData(SW,SH);let shadeT=-1;
+const cL=new Float32Array(SW),sL=new Float32Array(SW),sP=new Float32Array(SH),cP=new Float32Array(SH);
+for(let i=0;i<SW;i++){const l=(-180+(i+.5)*360/SW)*RAD;cL[i]=Math.cos(l);sL[i]=Math.sin(l)}
+for(let j=0;j<SH;j++){const q=(90-(j+.5)*180/SH)*RAD;sP[j]=Math.sin(q);cP[j]=Math.cos(q)}
+function buildShade(t){
+  const p=sunPos(t),sd=Math.sin(p.decl),cd=Math.cos(p.decl),cs=Math.cos(p.lon*RAD),ss=Math.sin(p.lon*RAD),Dt=shImg.data;
+  for(let j=0;j<SH;j++){const a=sP[j]*sd,b=cP[j]*cd;
+    for(let i=0;i<SW;i++){
+      const e=a+b*(cL[i]*cs+sL[i]*ss);            // sine of the Sun's elevation
+      let k=(e+.2079)/.2602;k=k<0?0:k>1?1:k*k*(3-2*k); // night below -12°, full day above +3°
+      const Ad=.16*k,An=.5*(1-k),A=Ad+An,o=(j*SW+i)*4;
+      Dt[o]=(255*Ad+2*An)/A;Dt[o+1]=(244*Ad+5*An)/A;Dt[o+2]=(214*Ad+16*An)/A;Dt[o+3]=A*255;
+    }}
+  shCtx.putImageData(shImg,0,0);shadeT=t;
+}
+function drawMoon(g,X,Y,r,frac,wax){
+  g.fillStyle='#3a4766';g.beginPath();g.arc(X,Y,r,0,7);g.fill();
+  if(frac>.01){g.fillStyle='#f1f4fb';g.beginPath();g.moveTo(X,Y-r);g.arc(X,Y,r,-Math.PI/2,Math.PI/2,!wax);
+    g.ellipse(X,Y,Math.max(.01,r*Math.abs(1-2*frac)),r,0,Math.PI/2,-Math.PI/2,wax?frac<.5:frac>=.5);g.closePath();g.fill()}
+  g.strokeStyle='rgba(241,244,251,.75)';g.lineWidth=1.2;g.beginPath();g.arc(X,Y,r,0,7);g.stroke();
+}
+
 /* ---------- clock ---------- */
-let live=true,speed=1,anchorSim=0,anchorReal=0,clockUTC=false;
+let live=true,speed=1,anchorSim=0,anchorReal=0,clockUTC=false,dayNight=false;
+try{dayNight=localStorage.getItem('midnight-daynight')==='1'}catch(e){}
 try{clockUTC=localStorage.getItem('midnight-clock')==='utc'}catch(e){}
 function setClock(v){clockUTC=v;try{localStorage.setItem('midnight-clock',v?'utc':'local')}catch(e){}panelDirty=true}
 const SPEEDS=[1,60,600,3600];
@@ -277,7 +331,7 @@ function compute(t){
     if(g.lon===null&&g.cities.length)g.lon=g.cities[0].lon;
   }
   let next=null;for(const g of live)if(g.until>0&&(!next||g.until<next.until))next=g;
-  return {t,ny,groups,live,zi,next,key:Math.floor(t/60000)+'|'+ny};
+  return {t,ny,groups,live,zi,next,key:Math.floor(t/60000)+'|'+ny+'|'+(dayNight?Math.floor(t/15000):'')};
 }
 
 /* ---------- map geometry ---------- */
@@ -341,11 +395,13 @@ function drawBase(){
   const g=bg;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,base.width,base.height);boxes=[];
   if(!Z||!st)return;
   const ks=copies(),s=V.s;
+  if(dayNight&&(shadeT<0||Math.abs(st.t-shadeT)>10000))buildShade(st.t);
   for(const k of ks){
     setT(g,k);
     g.fillStyle='#0b1529';g.fillRect(-180,-87,360,151);
     g.fillStyle='#1a2740';g.fill(landP,'evenodd');
     Z.forEach((z,i)=>{const gr=st.zi[i];if(!gr)return;const a=gr.cat==='cele'?.72:gr.mid?.6:gr.cat==='new'?.46:.36;g.fillStyle=`rgba(${COL[gr.cat]},${a})`;g.fill(z.P,'evenodd')});
+    if(dayNight){g.imageSmoothingEnabled=true;g.drawImage(shade,0,6,SW,302,-180,-87,360,151)}
     g.lineJoin='round';g.lineCap='round';
     g.lineWidth=.6/s;g.strokeStyle='rgba(160,185,230,.3)';g.stroke(bordP);
     g.lineWidth=.8/s;g.strokeStyle='rgba(180,205,245,.5)';g.stroke(coastP);
@@ -399,6 +455,24 @@ function drawOver(t,ts,dt){
   /* cities */
   const pulse=!RM.matches,tt=performance.now(),ob=boxes.concat(obst,pills.map(([,x,y,w])=>[x-4,y-4,x+w+4,y+30])),cele=[],hot=[];
   g.textBaseline='middle';
+  if(dayNight){
+    const sp=sunPos(t),mp=moonPos(t);
+    for(const k of ks){
+      const X=sx(sp.lon,k),Y=sy(-sp.lat);
+      if(X>-40&&X<W+40&&Y>-40&&Y<H+40){
+        const gl=g.createRadialGradient(X,Y,4,X,Y,30);gl.addColorStop(0,'rgba(255,214,90,.55)');gl.addColorStop(1,'rgba(255,214,90,0)');g.fillStyle=gl;g.beginPath();g.arc(X,Y,30,0,7);g.fill();
+        g.strokeStyle='#ffd25a';g.lineWidth=2.4;g.lineCap='round';g.beginPath();
+        for(let a=0;a<8;a++){const c=Math.cos(a*Math.PI/4),n=Math.sin(a*Math.PI/4);g.moveTo(X+c*12,Y+n*12);g.lineTo(X+c*18,Y+n*18)}g.stroke();
+        g.fillStyle='#ffd25a';g.beginPath();g.arc(X,Y,8.5,0,7);g.fill();g.strokeStyle='#fff3c4';g.lineWidth=1.5;g.stroke();
+        ob.push([X-20,Y-20,X+20,Y+20]);
+      }
+      const MX=sx(mp.lon,k),MY=sy(-mp.lat);
+      if(MX>-30&&MX<W+30&&MY>-30&&MY<H+30){
+        const gl=g.createRadialGradient(MX,MY,4,MX,MY,22);gl.addColorStop(0,'rgba(220,230,255,.4)');gl.addColorStop(1,'rgba(220,230,255,0)');g.fillStyle=gl;g.beginPath();g.arc(MX,MY,22,0,7);g.fill();
+        drawMoon(g,MX,MY,9,mp.frac,mp.waxing);ob.push([MX-13,MY-13,MX+13,MY+13]);
+      }
+    }
+  }
   for(const k of ks)CITIES.forEach((c,i)=>{if(!c.g)return;const X=sx(c.x,k),Y=sy(c.y);if(X<-10||X>W+10||Y<-10||Y>H+10)return;
     const hotC=c.g.cat==='cele',mid=c.g.mid&&!st.ny;
     if(hotC)cele.push([c,k]);
@@ -453,6 +527,7 @@ function renderPanel(t){
   $('utc').textContent=`${two(ld.getUTCHours())}:${two(ld.getUTCMinutes())}:${two(ld.getUTCSeconds())}`;
   $('sub').innerHTML=(asUTC?'UTC':`${esc(vcity)} time`)+` · ${esc(fmtDay(Math.floor(lt/86400000)))}`+(ld.getUTCFullYear()!==new Date().getUTCFullYear()?' '+ld.getUTCFullYear():'')+(live?'':` · <em>simulated${speed>1?' '+speed+'×':''}</em>`);
   $('cLocal').setAttribute('aria-pressed',!asUTC);$('cUTC').setAttribute('aria-pressed',asUTC);
+  $('bDN').setAttribute('aria-pressed',dayNight);$('vTZ').setAttribute('aria-pressed',!dayNight);$('vDN').setAttribute('aria-pressed',dayNight);
   if(vo!==null){const g=mkGroup(vo,t);$('you').textContent=`Your time: ${two(g.h)}:${two(g.mi)} in ${vcity} (${fmtOff(vo)})`}
   const nye=$('nye');
   if(S.ny){
@@ -484,6 +559,8 @@ function renderPanel(t){
     const Y=u.getUTCFullYear(),days=Math.ceil((Date.UTC(Y,11,31)-t)/86400000);
     $('soon').innerHTML=`New Year's Eve mode switches on by itself on 31 December${days>0?` (in ${days} day${days>1?'s':''})`:''}.<br><button id="bNye2">Preview New Year's Eve</button>`;
   }
+  if(dayNight){const sp=sunPos(t),mp=moonPos(t);
+    $('legend').insertAdjacentHTML('beforeend',`<i class="dn"></i><span>Day and night<small>lighter: daylight · darker: night · soft edge: twilight</small></span><span></span><i class="sun"></i><span>Sun overhead<small>${fmtLat(sp.lat)}, ${fmtLon(sp.lon)}</small></span><span></span><i class="moon"></i><span>Moon overhead<small>${fmtLat(mp.lat)}, ${fmtLon(mp.lon)} · ${Math.round(mp.frac*100)}% lit, ${mp.waxing?'waxing':'waning'}</small></span><span></span>`)}
   const sol=solar(t);
   $('solar').innerHTML=`Solar midnight is at <b style="color:var(--red)">${fmtLon(sol.lon)}</b> now, moving west 15° an hour. Today the Sun runs ${Math.abs(sol.eot).toFixed(1)} min ${sol.eot>=0?'ahead of':'behind'} clock-average time.`;
   /* map card for a tapped zone */
@@ -582,6 +659,8 @@ $('bNye').onclick=previewNye;
 $('clk').onclick=()=>setClock(!clockUTC);
 $('cLocal').onclick=()=>setClock(false);
 $('cUTC').onclick=()=>setClock(true);
+function setDN(v){dayNight=v;try{localStorage.setItem('midnight-daynight',v?'1':'0')}catch(e){}lastKey='';baseDirty=true;panelDirty=true}
+$('bDN').onclick=()=>setDN(!dayNight);$('vTZ').onclick=()=>setDN(false);$('vDN').onclick=()=>setDN(true);
 function setInfo(o){$('app').classList.toggle('open',o);const pn=$('panel');$('bInfo').setAttribute('aria-expanded',o);$('bInfo').classList.toggle('on',o);pn.setAttribute('aria-hidden',!o);pn.inert=!o;if(o)pn.scrollTop=0;panelDirty=true}
 $('bInfo').onclick=()=>setInfo(!$('app').classList.contains('open'));
 setInfo($('app').classList.contains('open'));
