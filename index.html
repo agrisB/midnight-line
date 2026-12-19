@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Midnight line</title>
-<meta name="claude:search" content="A live world map of official time zones with a red line marking solar midnight as it sweeps west. Zones are tinted by the calendar date they are on, and the ones in their midnight hour glow. On New Year's Eve the map splits into old year, new year and the zones celebrating right now, with fireworks. An optional day and night view shades the night side and marks where the Sun and Moon are overhead. Pan, pinch-zoom, tap a zone or speed up time; a time zone clock, date line and New Year countdown map.">
+<meta name="claude:search" content="A live world map of official time zones with a red line marking solar midnight as it sweeps west. Zones are tinted by the calendar date they are on, and the ones in their midnight hour glow. On New Year's Eve the map splits into old year, new year and the zones celebrating right now, with fireworks. An optional day and night view shades the night side and marks where the Sun and Moon are overhead. The info panel adds sunrise and sunset times, in English or Latvian. Pan, pinch-zoom, tap a zone or speed up time; a time zone clock, date line and New Year countdown map.">
 <link rel="icon" type="image/png" href="icons/favicon.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -74,13 +74,13 @@ h1 i{font-style:normal;color:var(--red)}
 #bInfo{display:flex;align-items:center;gap:5px}
 @media (max-width:420px){#bar{gap:2px;padding:4px}#bar button{padding:0 7px;font-size:14px}}
 </style>
-<main id="map" tabindex="0" aria-label="World time zone map. Drag to pan, pinch or scroll to zoom, tap a zone for its time.">
+<main id="map" tabindex="0" data-ta="mapA" aria-label="World time zone map. Drag to pan, pinch or scroll to zoom, tap a zone for its time.">
   <canvas id="base"></canvas>
   <canvas id="over"></canvas>
-  <div id="load">Loading map…</div>
+  <div id="load" data-t="loading">Loading map…</div>
   <div id="tl">
     <div id="hud" class="glass">
-      <div class="r"><h1>Midnight <i>line</i></h1><button id="clk" aria-label="Switch the clock between local time and UTC"><span id="utc">--:--:--</span></button></div>
+      <div class="r"><h1 id="h1">Midnight <i>line</i></h1><button id="clk" data-ta="clkA" aria-label="Switch the clock between local time and UTC"><span id="utc">--:--:--</span></button></div>
       <div id="sub">UTC</div>
       <div id="stat"></div>
     </div>
@@ -89,18 +89,18 @@ h1 i{font-style:normal;color:var(--red)}
   <div id="toast" hidden></div>
   <div id="tip" class="glass" hidden></div>
   <div id="zoom" class="glass">
-    <button id="bIn" aria-label="Zoom in">+</button>
-    <button id="bOut" aria-label="Zoom out">&minus;</button>
-    <button id="bFollow" aria-label="Keep the midnight line centred" aria-pressed="false" title="Follow the midnight line"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button>
-    <button id="bDN" aria-label="Show day and night" aria-pressed="false" title="Day and night"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></button>
+    <button id="bIn" data-ta="zIn" aria-label="Zoom in">+</button>
+    <button id="bOut" data-ta="zOut" aria-label="Zoom out">&minus;</button>
+    <button id="bFollow" data-ta="folA" data-tt="folT" aria-label="Keep the midnight line centred" aria-pressed="false" title="Follow the midnight line"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button>
+    <button id="bDN" data-ta="dnA" data-tt="dnT" aria-label="Show day and night" aria-pressed="false" title="Day and night"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></button>
   </div>
-  <div id="bar" class="glass" role="toolbar" aria-label="Time controls">
-    <button id="bLive" class="on">Live</button>
-    <button id="bBack" aria-label="Back one hour">&minus;1h</button>
-    <button id="bFwd" aria-label="Forward one hour">+1h</button>
-    <button id="bSpeed" aria-label="Playback speed">1×</button>
-    <button id="bNye">New Year</button>
-    <button id="bInfo" aria-expanded="false" aria-controls="panel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg>Info</button>
+  <div id="bar" class="glass" role="toolbar" data-ta="barA" aria-label="Time controls">
+    <button id="bLive" class="on" data-t="live">Live</button>
+    <button id="bBack" data-ta="backA" aria-label="Back one hour">&minus;1h</button>
+    <button id="bFwd" data-ta="fwdA" aria-label="Forward one hour">+1h</button>
+    <button id="bSpeed" data-ta="spdA" aria-label="Playback speed">1×</button>
+    <button id="bNye" data-t="ny">New Year</button>
+    <button id="bInfo" aria-expanded="false" aria-controls="panel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg><span data-t="info">Info</span></button>
   </div>
 </main>
 
@@ -144,15 +144,21 @@ h1 i{font-style:normal;color:var(--red)}
 .note{font-size:13px;color:var(--mute);line-height:1.45;margin-top:18px!important}
 .note a{color:var(--mute)}
 .soon{font-size:14px;color:var(--mute)}
+.pick{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.pick select{font:inherit;font-size:16px;font-weight:700;color:var(--ink);background:var(--card);border:1px solid var(--edge);border-radius:10px;min-height:44px;padding:0 10px;max-width:100%}
+.sunt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;margin:10px 0 4px;font-size:15px}
+.sunt span{color:var(--mute)}.sunt b{font-weight:800}.sunt .w{grid-column:1/-1;color:var(--ink)}
 .soon button{border:1px solid rgba(242,193,78,.5);background:none;color:var(--gold);font-weight:700;border-radius:10px;padding:0 12px;min-height:44px;margin-top:6px}
 </style>
 <section id="panel" aria-live="off" aria-hidden="true" inert>
   <div class="col">
-  <h2>Clock</h2>
+  <h2 data-t="clockH">Clock</h2>
   <p class="you" id="you"></p>
-  <div class="seg" role="group" aria-label="Clock shows"><button id="cLocal" aria-pressed="true">Local time</button><button id="cUTC" aria-pressed="false">UTC</button></div>
-  <h2>Map view</h2>
-  <div class="seg" role="group" aria-label="Map view"><button id="vTZ" aria-pressed="true">Time zones</button><button id="vDN" aria-pressed="false">Day &amp; night</button></div>
+  <div class="seg" role="group" data-ta="clockShows" aria-label="Clock shows"><button id="cLocal" aria-pressed="true" data-t="local">Local time</button><button id="cUTC" aria-pressed="false">UTC</button></div>
+  <h2 data-t="viewH">Map view</h2>
+  <div class="seg" role="group" data-ta="viewH" aria-label="Map view"><button id="vTZ" aria-pressed="true" data-t="vTZ">Time zones</button><button id="vDN" aria-pressed="false" data-t="vDN">Day &amp; night</button></div>
+  <h2 data-t="langH">Language</h2>
+  <div class="seg" role="group" data-ta="langH" aria-label="Language"><button id="lEN" aria-pressed="true" lang="en">English</button><button id="lLV" aria-pressed="false" lang="lv">Latviešu</button></div>
   <div id="nye" class="nye" hidden></div>
   </div>
   <div class="col">
@@ -165,10 +171,13 @@ h1 i{font-style:normal;color:var(--red)}
   <div class="leg" id="legend"></div>
   </div>
   <div class="col">
-  <h2>The red line</h2>
+  <h2 data-t="sunH">Sun times</h2>
+  <label class="pick"><span data-t="city">City</span><select id="sunCity"></select></label>
+  <div class="sunt" id="suntimes"></div>
+  <h2 data-t="redH">The red line</h2>
   <p id="solar" style="font-size:15px;margin-top:0"></p>
   <div class="soon" id="soon"></div>
-  <p class="note">The red line is apparent solar midnight, where the Sun is at its lowest, corrected with the equation of time. Zone colours follow each zone's civil clock, which is why they run ahead of or behind the line. Clock rules come from your device's time zone database. Xinjiang is shown on China's official Beijing time; where two zones are both in everyday use, both are drawn. Zone shapes: <a href="https://github.com/evansiroky/timezone-boundary-builder">timezone-boundary-builder</a> 2026b, © OpenStreetMap contributors (ODbL). Coastlines, capitals and cities: Natural Earth.</p>
+  <p class="note" id="note">The red line is apparent solar midnight, where the Sun is at its lowest, corrected with the equation of time. Zone colours follow each zone's civil clock, which is why they run ahead of or behind the line. Clock rules come from your device's time zone database. Xinjiang is shown on China's official Beijing time; where two zones are both in everyday use, both are drawn. Zone shapes: <a href="https://github.com/evansiroky/timezone-boundary-builder">timezone-boundary-builder</a> 2026b, © OpenStreetMap contributors (ODbL). Coastlines, capitals and cities: Natural Earth.</p>
   </div>
 </section>
 
@@ -185,6 +194,57 @@ const ALIAS={'Europe/Kyiv':'Europe/Kiev','America/Nuuk':'America/Godthab','Asia/
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const vtz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'}catch(e){return 'UTC'}})();
 const vcity=vtz.split('/').pop().replace(/_/g,' ');
+/* ---------- language: English or Latvian (default from the device) ---------- */
+const isLvDev=(navigator.language||'').toLowerCase().startsWith('lv');
+let lang=isLvDev?'lv':'en';try{const v=localStorage.getItem('midnight-lang');if(v==='en'||v==='lv')lang=v}catch(e){}
+const LVN={"London":"Londona","New York":"Ņujorka","Tokyo":"Tokija","Paris":"Parīze","Sydney":"Sidneja","Beijing":"Pekina","Moscow":"Maskava","Dubai":"Dubaija","New Delhi":"Ņūdeli","Delhi":"Deli","Los Angeles":"Losandželosa","São Paulo":"Sanpaulu","Cairo":"Kaira","Riga":"Rīga","Berlin":"Berlīne","Rome":"Roma","Madrid":"Madride","Istanbul":"Stambula","Chicago":"Čikāga","Mexico City":"Mehiko","Buenos Aires":"Buenosairesa","Lagos":"Lagosa","Johannesburg":"Johannesburga","Singapore":"Singapūra","Hong Kong":"Honkonga","Seoul":"Seula","Bangkok":"Bangkoka","Jakarta":"Džakarta","Mumbai":"Mumbaja","Karachi":"Karāči","Tehran":"Teherāna","Auckland":"Oklenda","Anchorage":"Ankoridža","Denver":"Denvera","Vancouver":"Vankūvera","Santiago":"Santjago","Bogotá":"Bogota","Bogota":"Bogota","Kyiv":"Kijiva","Athens":"Atēnas","Tallinn":"Tallina","Vilnius":"Viļņa","Warsaw":"Varšava","Stockholm":"Stokholma","Lisbon":"Lisabona","Dublin":"Dublina","Reykjavík":"Reikjavīka","Kathmandu":"Katmandu","Dhaka":"Daka","Yangon":"Jangona","Kabul":"Kabula","Taipei":"Taibei","Perth":"Pērta","Adelaide":"Adelaida","Darwin":"Dārvina","Brisbane":"Brisbena","Melbourne":"Melburna","Lord Howe Island":"Lorda Hava sala","Chatham Islands":"Četema salas","Nukuʻalofa":"Nukualofa","Nuku'alofa":"Nukualofa","Apia":"Apija","Pago Pago":"Pagopago","Baker Island (uninhabited)":"Beikera sala (neapdzīvota)","Marquesas Islands":"Marķīza salas","Pitcairn Islands":"Pitkērna salas","Easter Island":"Lieldienu sala","Phoenix":"Fīniksa","Halifax":"Helifeksa","St. John’s":"Sentdžonsa","Caracas":"Karakasa","Nuuk":"Nūka","Praia":"Praja","Azores":"Azoru salas","Casablanca":"Kasablanka","Accra":"Akra","Dakar":"Dakara","Kinshasa":"Kinšasa","Addis Ababa":"Adisabeba","Riyadh":"Rijāda","Baghdad":"Bagdāde","Jerusalem":"Jeruzaleme","Beirut":"Beirūta","Tashkent":"Taškenta","Almaty":"Almati","Colombo":"Kolombo","Novosibirsk":"Novosibirska","Hanoi":"Hanoja","Irkutsk":"Irkutska","Ulaanbaatar":"Ulanbatora","Yakutsk":"Jakutska","Vladivostok":"Vladivostoka","Magadan":"Magadana","Petropavlovsk-Kamchatsky":"Petropavlovska-Kamčatska","Anadyr":"Anadira","Port Moresby":"Portmorsbi","Nouméa":"Numeja","Norfolk Island":"Norfolkas sala","Tarawa":"Tarava","Wellington":"Velingtona","Yekaterinburg":"Jekaterinburga","Minsk":"Minska","Bucharest":"Bukareste","Kaliningrad":"Kaļiņingrada","Algiers":"Alžīra","Rio de Janeiro":"Riodežaneiro","La Paz":"Lapasa","Santo Domingo":"Santodomingo","Panama City":"Panama","Guatemala City":"Gvatemala","Winnipeg":"Vinipega","Calgary":"Kalgari","San Francisco":"Sanfrancisko","Seattle":"Sietla","Midway":"Midvejs","South Georgia":"Dienviddžordžija","Stanley":"Stenlija","Galápagos":"Galapagu salas","Malé":"Male","Port Louis":"Portluisa","Bishkek":"Biškeka","Thimphu":"Thimpu","Ho Chi Minh City":"Hošimina","Kuala Lumpur":"Kualalumpura","Pyongyang":"Phenjana","Guam":"Guama","Hobart":"Hobārta","Majuro":"Madžuro","Abidjan":"Abidžana","Abu Dhabi":"Abū Dabī","Abuja":"Abudža","Amman":"Ammāna","Amsterdam":"Amsterdama","Ashgabat":"Ašgabata","Asunción":"Asunsjona","Belgrade":"Belgrada","Bern":"Berne","Brasília":"Brazīlija","Brussels":"Brisele","Budapest":"Budapešta","Canberra":"Kanbera","Cape Town":"Keiptauna","Chișinău":"Kišiņeva","Copenhagen":"Kopenhāgena","Damascus":"Damaska","Dushanbe":"Dušanbe","Islamabad":"Islāmābāda","Kuwait City":"Kuveita","Ljubljana":"Ļubļana","Luxembourg":"Luksemburga","Monaco":"Monako","Nicosia":"Nikosija","Astana":"Astana","Ottawa":"Otava","Prague":"Prāga","Pretoria":"Pretorija","Pristina":"Priština","Quito":"Kito","Rabat":"Rabata","Sarajevo":"Sarajeva","Sofia":"Sofija","Tirana":"Tirāna","Tripoli":"Tripole","Tunis":"Tunisa","Valletta":"Valleta","Vatican City":"Vatikāns","Vienna":"Vīne","Washington, D.C.":"Vašingtona","Yerevan":"Erevāna","Zagreb":"Zagreba","San Marino":"Sanmarīno","Vaduz":"Vaduca","Muscat":"Maskata","Sanaa":"Sana","Manama":"Manāma","Khartoum":"Hartūma","Dar es Salaam":"Daresalāma","Mogadishu":"Mogadīšo","Antananarivo":"Antananarivu","Maputo":"Maputu","Windhoek":"Vindhuka","Conakry":"Konakri","Freetown":"Frītauna","Monrovia":"Monrovija","Yamoussoukro":"Jamusukro","Ouagadougou":"Uagadugu","Niamey":"Niameja","N'Djamena":"Ndžamena","Yaoundé":"Jaunde","Libreville":"Librevila","Brazzaville":"Brazavila","Kingston":"Kingstona","Nassau":"Nasau","Port-au-Prince":"Portoprensa","San José":"Sanhosē","Managua":"Managva","Tegucigalpa":"Tegusigalpa","San Salvador":"Sansalvadora","Belmopan":"Belmopana","Sucre":"Sukre","Georgetown":"Džordžtauna","Phnom Penh":"Pnompeņa","Vientiane":"Vjenčana","Bandar Seri Begawan":"Bandarseribegavana","Naypyidaw":"Neipjido","Bloemfontein":"Blumfonteina","Shanghai":"Šanhaja","Guangzhou":"Guandžou","Shenzhen":"Šeņdžeņa","Ōsaka":"Osaka","Kolkata":"Kalkuta","Chennai":"Čennaja","Bengaluru":"Bengalūru","Hyderabad":"Haidarābāda","Lahore":"Lahora","St. Petersburg":"Sanktpēterburga","Barcelona":"Barselona","Milan":"Milāna","Munich":"Minhene","Hamburg":"Hamburga","Naples":"Neapole","Marseille":"Marseļa","Lyon":"Liona","Manchester":"Mančestra","Birmingham":"Birmingema","Glasgow":"Glāzgova","Zürich":"Cīrihe","Philadelphia":"Filadelfija","Houston":"Hjūstona","Dallas":"Dalasa","Miami":"Maiami","Boston":"Bostona","Detroit":"Detroita","Montréal":"Monreāla","İzmir":"Izmira","Alexandria":"Aleksandrija","Makkah":"Meka","Medina":"Medīna","Jeddah":"Džida","Tel Aviv":"Telaviva","Kharkiv":"Harkiva","Kazan":"Kazaņa","Nizhny Novgorod":"Ņižņijnovgoroda","Chelyabinsk":"Čeļabinska","Omsk":"Omska","Krasnoyarsk":"Krasnojarska","Volgograd":"Volgograda","Kyoto":"Kioto","Nagoya":"Nagoja","Yokohama":"Jokohama","Sapporo":"Saporo","Busan":"Pusana","Incheon":"Inčhona","Austin":"Ostina","Sacramento":"Sakramento","Columbus":"Kolumbusa","Nashville":"Nešvila","Indianapolis":"Indianapolisa","Raleigh":"Rolija","Richmond":"Ričmonda","Oklahoma City":"Oklahomasitija","Salt Lake City":"Soltleiksitija","Albany":"Olbani","Harrisburg":"Herisberga","Hartford":"Hārtforda","Providence":"Providensa","Baton Rouge":"Batonrūža","St. Paul":"Sentpola","Baltimore":"Baltimora","Tampa":"Tampa","St. Louis":"Sentluisa","Minneapolis":"Mineapolisa","San Diego":"Sandiego","Toronto":"Toronto","Havana":"Havana","Lima":"Lima","Manila":"Manila","Honolulu":"Honolulu","Nairobi":"Nairobi","Helsinki":"Helsinki"};
+const pn=n=>lang==='lv'?(LVN[n]||n):n;
+const num=(x,d)=>{const v=x.toFixed(d);return lang==='lv'?v.replace('.',','):v};
+const lvZones=n=>n+' '+(n%10===1&&n%100!==11?'josla':'joslas');
+const TX={
+en:{docTitle:'Midnight line',t1:'Midnight',t2:'line',mapA:'World time zone map. Drag to pan, pinch or scroll to zoom, tap a zone for its time.',loading:'Loading map…',loadKB:n=>`Loading map · ${n} KB`,loadErr:'The map data could not be loaded. Reload the page to try again.',
+ clkA:'Switch the clock between local time and UTC',zIn:'Zoom in',zOut:'Zoom out',folA:'Keep the midnight line centred',folT:'Follow the midnight line',dnA:'Show day and night',dnT:'Day and night',
+ barA:'Time controls',live:'Live',backA:'Back one hour',fwdA:'Forward one hour',spdA:'Playback speed',ny:'New Year',info:'Info',
+ clockH:'Clock',clockShows:'Clock shows',local:'Local time',viewH:'Map view',vTZ:'Time zones',vDN:'Day & night',langH:'Language',redH:'The red line',sunH:'Sun times',city:'City',
+ localOf:c=>`${c} time`,sim:sp=>'simulated'+(sp>1?' '+sp+'×':''),you:(h,c,o)=>`Your time: ${h} in ${c} (${o})`,
+ nyReached:(y,r,n)=>`${y} has reached ${r} of ${n} time zones`,nyBegins:(y,p,d)=>`${y} begins in ${p} in ${d}`,
+ nyYou:(c,d)=>`Your new year in ${c}: in <b>${d}</b>`,nyHappy:(y,c)=>`Happy ${y}! ${c} is celebrating now.`,nyAlready:(y,c)=>`${c} is already in ${y}.`,
+ progA:(o,c,n,y)=>`${o} zones in ${y-1}, ${c} celebrating, ${n} in ${y}`,celeH:'Celebrating now',midH:'Midnight now',
+ noneYet:l=>`No one yet. First to celebrate: ${l}.`,nextCele:(o,d,l)=>`Next to celebrate: <b>${o}</b> in <b>${d}</b> — ${l}`,allIn:y=>`Every time zone is in ${y}.`,
+ nextMid:(o,d,l)=>`Next midnight: <b>${o}</b> in <b>${d}</b> — ${l}`,legNye:(a,b)=>`New Year's Eve ${a} → ${b}`,still:y=>`Still ${y}`,already:y=>`Already ${y}`,firstHour:'first hour of 1 January',
+ zones:n=>n+' zone'+(n===1?'':'s'),legH:'Dates on Earth right now',desc:['newest date, already past midnight','previous date, midnight still to come','two dates back, beside the date line'],
+ outline:'Bright outline',outlineS:'zones in their midnight hour, 00:00–00:59',
+ soon:d=>`New Year's Eve mode switches on by itself on 31 December${d>0?` (in ${d} day${d>1?'s':''})`:''}.`,previewBtn:"Preview New Year's Eve",
+ dnLeg:'Day and night',dnLegS:'lighter: daylight · darker: night · soft edge: twilight',sunOver:'Sun overhead',moonOver:'Moon overhead',lit:(p,w)=>`${p}% lit, ${w?'waxing':'waning'}`,
+ solarTxt:(l,e,a)=>`Solar midnight is at <b style="color:var(--red)">${l}</b> now, moving west 15° an hour. Today the Sun runs ${e} min ${a?'ahead of':'behind'} clock-average time.`,
+ arrives:(y,d)=>`${y} arrives in ${d}`,celeCard:y=>`Celebrating ${y} now`,nextMidIn:d=>`Next midnight in ${d}`,close:'Close',openOcean:'Open ocean',toast:y=>`Happy New Year ${y}!`,
+ statNy:(y,r,n,c)=>`${y} in ${r} of ${n} zones`+(c?` · ${c} celebrating`:''),statBegins:(y,d)=>`${y} begins in ${d}`,statMid:x=>`Midnight now: ${x}`,pill:l=>`Solar midnight · ${l}`,
+ date:'Date',rise:'Sunrise',set:'Sunset',len:'Day length',noon:'Solar noon',smid:'Solar midnight',polarN:'Polar night: the Sun stays below the horizon all day.',polarD:'Midnight sun: the Sun stays above the horizon all day and night.',
+ E:'E',W:'W',N:'N',S:'S',
+ note:`The red line is apparent solar midnight, where the Sun is at its lowest, corrected with the equation of time. Zone colours follow each zone's civil clock, which is why they run ahead of or behind the line. Clock rules come from your device's time zone database. Xinjiang is shown on China's official Beijing time; where two zones are both in everyday use, both are drawn. Zone shapes: <a href="https://github.com/evansiroky/timezone-boundary-builder">timezone-boundary-builder</a> 2026b, © OpenStreetMap contributors (ODbL). Coastlines, capitals and cities: Natural Earth.`},
+lv:{docTitle:'Pusnakts līnija',t1:'Pusnakts',t2:'līnija',mapA:'Pasaules laika joslu karte. Velc, lai pārvietotu, savelc vai ritini, lai tuvinātu, pieskaries joslai, lai redzētu tās laiku.',loading:'Ielādē karti…',loadKB:n=>`Ielādē karti · ${n} KB`,loadErr:'Kartes datus neizdevās ielādēt. Pārlādē lapu un mēģini vēlreiz.',
+ clkA:'Pārslēgt pulksteni starp vietējo laiku un UTC',zIn:'Pietuvināt',zOut:'Attālināt',folA:'Turēt pusnakts līniju centrā',folT:'Sekot pusnakts līnijai',dnA:'Rādīt dienu un nakti',dnT:'Diena un nakts',
+ barA:'Laika vadība',live:'Tagad',backA:'Stundu atpakaļ',fwdA:'Stundu uz priekšu',spdA:'Ātrums',ny:'Gadumija',info:'Info',
+ clockH:'Pulkstenis',clockShows:'Pulkstenis rāda',local:'Vietējais laiks',viewH:'Kartes skats',vTZ:'Laika joslas',vDN:'Diena un nakts',langH:'Valoda',redH:'Sarkanā līnija',sunH:'Saules laiki',city:'Pilsēta',
+ localOf:c=>`Vietējais laiks (${c})`,sim:sp=>'simulācija'+(sp>1?' '+sp+'×':''),you:(h,c,o)=>`Tavs laiks: ${h}, ${c} (${o})`,
+ nyReached:(y,r,n)=>`${y}. gads sasniedzis ${r} no ${n} laika joslām`,nyBegins:(y,p,d)=>`${p}: ${y}. gads sāksies pēc ${d}`,
+ nyYou:(c,d)=>`Tavs Jaunais gads (${c}): pēc <b>${d}</b>`,nyHappy:(y,c)=>`Laimīgu Jauno ${y}. gadu! ${c} svin tagad.`,nyAlready:(y,c)=>`${c}: jau ${y}. gads.`,
+ progA:(o,c,n,y)=>`${lvZones(o)} vēl ${y-1}. gadā, ${c} svin, ${lvZones(n)} jau ${y}. gadā`,celeH:'Svin tagad',midH:'Pusnakts tagad',
+ noneYet:l=>`Vēl neviens. Pirmie svinēs: ${l}.`,nextCele:(o,d,l)=>`Nākamie svinēs: <b>${o}</b> pēc <b>${d}</b> — ${l}`,allIn:y=>`Visās laika joslās jau ir ${y}. gads.`,
+ nextMid:(o,d,l)=>`Nākamā pusnakts: <b>${o}</b> pēc <b>${d}</b> — ${l}`,legNye:(a,b)=>`Vecgada vakars ${a} → ${b}`,still:y=>`Vēl ${y}. gads`,already:y=>`Jau ${y}. gads`,firstHour:'1. janvāra pirmā stunda',
+ zones:lvZones,legH:'Datumi uz Zemes šobrīd',desc:['jaunākais datums, pusnakts jau pagājusi','iepriekšējais datums, pusnakts vēl tikai būs','divus datumus atpakaļ, pie datumu maiņas līnijas'],
+ outline:'Spilgta kontūra',outlineS:'joslas pusnakts stundā, 00:00–00:59',
+ soon:d=>`Gadumijas režīms ieslēdzas pats 31. decembrī${d>0?` (pēc ${d} ${d%10===1&&d%100!==11?'dienas':'dienām'})`:''}.`,previewBtn:'Priekšskatīt gadumiju',
+ dnLeg:'Diena un nakts',dnLegS:'gaišāks: diena · tumšāks: nakts · maigā mala: krēsla',sunOver:'Saule zenītā',moonOver:'Mēness zenītā',lit:(p,w)=>`${p}% apgaismots, ${w?'augošs':'dilstošs'}`,
+ solarTxt:(l,e,a)=>`Saules pusnakts tagad ir pie <b style="color:var(--red)">${l}</b> un virzās uz rietumiem par 15° stundā. `+(a?`Šodien Saule par ${e} min apsteidz vidējo laiku.`:`Šodien Saule par ${e} min atpaliek no vidējā laika.`),
+ arrives:(y,d)=>`${y}. gads pienāks pēc ${d}`,celeCard:y=>`Tagad svin ${y}. gadu`,nextMidIn:d=>`Nākamā pusnakts pēc ${d}`,close:'Aizvērt',openOcean:'Atklāts okeāns',toast:y=>`Laimīgu Jauno ${y}. gadu!`,
+ statNy:(y,r,n,c)=>`${y}. gads ${r} no ${n} joslām`+(c?` · svin ${c}`:''),statBegins:(y,d)=>`${y}. gads sāksies pēc ${d}`,statMid:x=>`Pusnakts tagad: ${x}`,pill:l=>`Saules pusnakts · ${l}`,
+ date:'Datums',rise:'Saullēkts',set:'Saulriets',len:'Dienas garums',noon:'Saules pusdienlaiks',smid:'Saules pusnakts',polarN:'Polārā nakts: Saule visu dienu paliek zem horizonta.',polarD:'Pusnakts saule: Saule visu diennakti ir virs horizonta.',
+ E:'A',W:'R',N:'Z',S:'D',
+ note:`Sarkanā līnija ir patiesā Saules pusnakts, kur Saule ir viszemāk; tā ir koriģēta ar laika vienādojumu. Joslu krāsas seko katras joslas civilajam pulkstenim, tāpēc tās apsteidz līniju vai atpaliek no tās. Pulksteņa noteikumus nodrošina tavas ierīces laika joslu datubāze. Sjiņdzjana parādīta pēc Ķīnas oficiālā Pekinas laika; kur ikdienā lieto divas joslas, parādītas abas. Joslu robežas: <a href="https://github.com/evansiroky/timezone-boundary-builder">timezone-boundary-builder</a> 2026b, © OpenStreetMap contributors (ODbL). Krasta līnijas, galvaspilsētas un pilsētas: Natural Earth.`}
+};
+const T=k=>TX[lang][k]??TX.en[k];
+
 
 /* Cities: name, IANA zone, lat, lon — ordered roughly by how well known they are */
 const CITIES=[
@@ -204,7 +264,7 @@ const CITIES=[
 ].map(([name,tz,lat,lon])=>({name,tz,lat,lon,x:lon,y:-lat}));
 
 /* National capitals (Natural Earth), largest first; m = zoom (px per degree) at which the name appears */
-const CAPS=[["Tokyo",35.69,139.75,35676000],["Mexico City",19.44,-99.13,19028000],["Dhaka",23.73,90.41,12797394],["Buenos Aires",-34.6,-58.4,12795000],["Cairo",30.05,31.25,11893000],["Beijing",39.93,116.39,11106000],["Manila",14.61,120.98,11100000],["Moscow",55.75,37.61,10452000],["Paris",48.87,2.33,9904000],["Seoul",37.57,127.0,9796000],["Jakarta",-6.17,106.83,9125000],["London",51.5,-0.12,8567000],["Lima",-12.05,-77.05,8012000],["Tehran",35.67,51.42,7873000],["Kinshasa",-4.33,15.31,7843000],["Bogota",4.6,-74.09,7772000],["Taipei",25.04,121.57,6900273],["Bangkok",13.75,100.51,6704000],["Santiago",-33.45,-70.67,5720000],["Madrid",40.4,-3.69,5567000],["Singapore",1.29,103.85,5183700],["Luanda",-8.84,13.23,5172900],["Baghdad",33.34,44.39,5054000],["Khartoum",15.59,32.53,4754000],["Riyadh",24.64,46.77,4465000],["Hanoi",21.04,105.85,4378000],["Washington, D.C.",38.9,-77.01,4338000],["Yangon",16.79,96.16,4088000],["Abidjan",5.32,-4.04,3802000],["Brasília",-15.78,-47.92,3716996],["Ankara",39.93,32.86,3716000],["Johannesburg",-26.17,28.03,3435000],["Berlin",52.52,13.4,3406000],["Algiers",36.77,3.05,3354000],["Rome",41.9,12.48,3339000],["Pyongyang",39.02,125.75,3300000],["Kabul",34.52,69.18,3277000],["Athens",37.99,23.73,3242000],["Cape Town",-33.92,18.43,3215000],["Addis Ababa",9.04,38.7,3100000],["Nairobi",-1.28,36.81,3010000],["Caracas",10.5,-66.92,2985000],["Dar es Salaam",-6.8,39.27,2930000],["Lisbon",38.72,-9.15,2812000],["Kyiv",50.44,30.51,2709000],["Dakar",14.72,-17.48,2604000],["Damascus",33.5,36.3,2466000],["Tunis",36.8,10.18,2412500],["Vienna",48.2,16.36,2400000],["Tripoli",32.89,13.18,2189000],["Tashkent",41.31,69.29,2184000],["Havana",23.13,-82.37,2174000],["Santo Domingo",18.47,-69.9,2154000],["Baku",40.4,49.86,2122300],["Accra",5.55,-0.22,2121000],["Kuwait City",29.37,47.98,2063000],["Sanaa",15.36,44.2,2008000],["Port-au-Prince",18.54,-72.34,1998000],["Bucharest",44.44,26.1,1942000],["Asunción",-25.29,-57.64,1870000],["Beirut",33.87,35.51,1846000],["Minsk",53.9,27.56,1805000],["Brussels",50.84,4.33,1743000],["Warsaw",52.25,21.0,1707000],["Rabat",34.03,-6.84,1705000],["Quito",-0.21,-78.5,1701000],["Antananarivo",-18.91,47.51,1697000],["Budapest",47.5,19.08,1679000],["Yaoundé",3.87,11.51,1611000],["La Paz",-16.5,-68.15,1590000],["Abuja",9.09,7.53,1576000],["Harare",-17.82,31.04,1572000],["Montevideo",-34.86,-56.17,1513000],["Bamako",12.65,-8.0,1494000],["Conakry",9.53,-13.68,1494000],["Phnom Penh",11.55,104.91,1466000],["Lomé",6.13,1.22,1452000],["Doha",25.29,51.53,1450000],["Kuala Lumpur",3.17,101.7,1448000],["Maputo",-25.95,32.59,1446000],["San Salvador",13.71,-89.2,1433000],["Kampala",0.32,32.58,1420000],["Brazzaville",-4.26,15.28,1355000],["Pretoria",-25.7,28.23,1338000],["Lusaka",-15.41,28.28,1328000],["San José",9.94,-84.09,1284000],["Panama City",8.97,-79.53,1281000],["Stockholm",59.35,18.1,1264000],["Sofia",42.69,23.31,1185000],["Prague",50.09,14.46,1162000],["Ouagadougou",12.37,-1.53,1149000],["Ottawa",45.42,-75.7,1145000],["Helsinki",60.18,24.93,1115000],["Yerevan",40.18,44.51,1102000],["Mogadishu",2.07,45.36,1100000],["Tbilisi",41.73,44.79,1100000],["Belgrade",44.82,20.47,1099000],["Dushanbe",38.56,68.77,1086244],["København",55.68,12.56,1085000],["Amman",31.95,35.93,1060000],["Dublin",53.34,-6.25,1059000],["Monrovia",6.31,-10.8,1041000],["Amsterdam",52.35,4.91,1031000],["Jerusalem",31.78,35.21,1029300],["Guatemala City",14.62,-90.53,1024000],["N'Djamena",12.12,15.05,989000],["Tegucigalpa",14.1,-87.22,946000],["Kingston",17.98,-76.77,937700],["Naypyidaw",19.77,96.12,930000],["Djibouti",11.6,43.15,923000],["Managua",12.15,-86.27,920000],["Niamey",13.52,2.11,915000],["Tirana",41.33,19.82,895350],["Kathmandu",27.72,85.31,895000],["Ulaanbaatar",47.92,106.91,885000],["Kigali",-1.95,30.06,860000],["Bishkek",42.88,74.58,837000],["Oslo",59.92,10.75,835000],["Bangui",4.37,18.56,831925],["Freetown",8.47,-13.24,827000],["Islamabad",33.7,73.16,780000],["Cotonou",6.4,2.52,762000],["Vientiane",17.97,102.6,754000],["Riga",56.95,24.1,742572],["Nouakchott",18.09,-15.98,742144],["Muscat",23.61,58.59,734697],["Ashgabat",37.95,58.38,727700],["Zagreb",45.8,16.0,722526],["Sarajevo",43.85,18.38,696731],["Chișinău",47.01,28.86,688134],["Lilongwe",-13.98,33.78,646750],["Asmara",15.33,38.93,620802],["Abu Dhabi",24.47,54.37,603492],["Port Louis",-20.17,57.5,595491],["Libreville",0.39,9.46,578156],["Manama",26.24,50.58,563920],["Vilnius",54.68,25.32,542366],["Skopje",42.0,21.43,494087],["Hargeisa",9.56,44.07,477876],["Pristina",42.67,21.17,465186],["Bloemfontein",-29.12,26.23,463064],["Bratislava",48.15,17.12,423737],["Bissau",11.87,-15.6,403339],["Tallinn",59.43,24.73,394024],["Wellington",-41.3,174.78,393400],["Valletta",35.9,14.51,368250],["Maseru",-29.32,27.48,361324],["Nur-Sultan",51.18,71.43,345604],["Bujumbura",-3.38,29.36,331700],["Canberra",-35.28,149.13,327700],["New Delhi",28.6,77.2,317797],["Ljubljana",46.06,14.51,314807],["Bandar Seri Begawan",4.88,114.93,296500],["Port-of-Spain",10.65,-61.52,294934],["Port Moresby",-9.46,147.19,283733],["Bern",46.92,7.47,275329],["Windhoek",-22.57,17.08,268132],["Georgetown",6.8,-58.17,264350],["Paramaribo",5.84,-55.17,254169],["Dili",-8.56,125.58,234331],["Nassau",25.08,-77.35,227940],["Sucre",-19.04,-65.26,224838],["Nicosia",35.17,33.37,224300],["Colombo",6.93,79.86,217000],["Gaborone",-24.65,25.91,208411],["Yamoussoukro",6.82,-5.28,206499],["Bridgetown",13.1,-59.62,191152],["Suva",-18.13,178.44,175399],["Reykjavík",64.15,-21.95,166212],["Malabo",3.75,8.78,155963],["Podgorica",42.47,19.27,145850],["Moroni",-11.7,43.24,128698],["Praia",14.92,-23.52,113364],["Malé",4.17,73.5,112927],["Juba",4.83,31.58,111975],["Luxembourg",49.61,6.13,107260],["Thimphu",27.47,89.64,98676],["Mbabane",-26.32,31.13,90138],["São Tomé",0.33,6.73,88219],["Honiara",-9.44,159.95,76328],["Apia",-13.84,-171.74,61916],["Andorra",42.5,1.52,53998],["Kingstown",13.15,-61.21,49485],["Port Vila",-17.73,168.32,44040],["Banjul",13.45,-16.59,43094],["Nuku'alofa",-21.14,-175.22,42620],["Castries",14.0,-61.0,37963],["Monaco",43.74,7.41,36371],["Vaduz",47.13,9.52,36281],["Saint John's",17.12,-61.85,35499],["Saint George's",12.05,-61.74,33734],["Victoria",-4.62,55.45,33576],["San Marino",43.94,12.44,29579],["Tarawa",1.34,173.02,28802],["Majuro",7.1,171.38,25400],["Roseau",15.3,-61.39,23336],["Basseterre",17.3,-62.72,21887],["Belmopan",17.25,-88.77,15220],["Melekeok",7.49,134.63,7026],["Funafuti",-8.52,179.22,4749],["Palikir",6.92,158.15,4645],["Vatican City",41.9,12.45,832]].map(([name,lat,lon,pop])=>({name,x:lon,y:-lat,pop,k:0,m:pop>=5e6?6.5:pop>=1e6?9:13,w:0}));
+const CAPS=[["Tokyo",35.69,139.75,35676000],["Mexico City",19.44,-99.13,19028000],["Dhaka",23.73,90.41,12797394],["Buenos Aires",-34.6,-58.4,12795000],["Cairo",30.05,31.25,11893000],["Beijing",39.93,116.39,11106000],["Manila",14.61,120.98,11100000],["Moscow",55.75,37.61,10452000],["Paris",48.87,2.33,9904000],["Seoul",37.57,127.0,9796000],["Jakarta",-6.17,106.83,9125000],["London",51.5,-0.12,8567000],["Lima",-12.05,-77.05,8012000],["Tehran",35.67,51.42,7873000],["Kinshasa",-4.33,15.31,7843000],["Bogota",4.6,-74.09,7772000],["Taipei",25.04,121.57,6900273],["Bangkok",13.75,100.51,6704000],["Santiago",-33.45,-70.67,5720000],["Madrid",40.4,-3.69,5567000],["Singapore",1.29,103.85,5183700],["Luanda",-8.84,13.23,5172900],["Baghdad",33.34,44.39,5054000],["Khartoum",15.59,32.53,4754000],["Riyadh",24.64,46.77,4465000],["Hanoi",21.04,105.85,4378000],["Washington, D.C.",38.9,-77.01,4338000],["Yangon",16.79,96.16,4088000],["Abidjan",5.32,-4.04,3802000],["Brasília",-15.78,-47.92,3716996],["Ankara",39.93,32.86,3716000],["Johannesburg",-26.17,28.03,3435000],["Berlin",52.52,13.4,3406000],["Algiers",36.77,3.05,3354000],["Rome",41.9,12.48,3339000],["Pyongyang",39.02,125.75,3300000],["Kabul",34.52,69.18,3277000],["Athens",37.99,23.73,3242000],["Cape Town",-33.92,18.43,3215000],["Addis Ababa",9.04,38.7,3100000],["Nairobi",-1.28,36.81,3010000],["Caracas",10.5,-66.92,2985000],["Dar es Salaam",-6.8,39.27,2930000],["Lisbon",38.72,-9.15,2812000],["Kyiv",50.44,30.51,2709000],["Dakar",14.72,-17.48,2604000],["Damascus",33.5,36.3,2466000],["Tunis",36.8,10.18,2412500],["Vienna",48.2,16.36,2400000],["Tripoli",32.89,13.18,2189000],["Tashkent",41.31,69.29,2184000],["Havana",23.13,-82.37,2174000],["Santo Domingo",18.47,-69.9,2154000],["Baku",40.4,49.86,2122300],["Accra",5.55,-0.22,2121000],["Kuwait City",29.37,47.98,2063000],["Sanaa",15.36,44.2,2008000],["Port-au-Prince",18.54,-72.34,1998000],["Bucharest",44.44,26.1,1942000],["Asunción",-25.29,-57.64,1870000],["Beirut",33.87,35.51,1846000],["Minsk",53.9,27.56,1805000],["Brussels",50.84,4.33,1743000],["Warsaw",52.25,21.0,1707000],["Rabat",34.03,-6.84,1705000],["Quito",-0.21,-78.5,1701000],["Antananarivo",-18.91,47.51,1697000],["Budapest",47.5,19.08,1679000],["Yaoundé",3.87,11.51,1611000],["La Paz",-16.5,-68.15,1590000],["Abuja",9.09,7.53,1576000],["Harare",-17.82,31.04,1572000],["Montevideo",-34.86,-56.17,1513000],["Bamako",12.65,-8.0,1494000],["Conakry",9.53,-13.68,1494000],["Phnom Penh",11.55,104.91,1466000],["Lomé",6.13,1.22,1452000],["Doha",25.29,51.53,1450000],["Kuala Lumpur",3.17,101.7,1448000],["Maputo",-25.95,32.59,1446000],["San Salvador",13.71,-89.2,1433000],["Kampala",0.32,32.58,1420000],["Brazzaville",-4.26,15.28,1355000],["Pretoria",-25.7,28.23,1338000],["Lusaka",-15.41,28.28,1328000],["San José",9.94,-84.09,1284000],["Panama City",8.97,-79.53,1281000],["Stockholm",59.35,18.1,1264000],["Sofia",42.69,23.31,1185000],["Prague",50.09,14.46,1162000],["Ouagadougou",12.37,-1.53,1149000],["Ottawa",45.42,-75.7,1145000],["Helsinki",60.18,24.93,1115000],["Yerevan",40.18,44.51,1102000],["Mogadishu",2.07,45.36,1100000],["Tbilisi",41.73,44.79,1100000],["Belgrade",44.82,20.47,1099000],["Dushanbe",38.56,68.77,1086244],["København",55.68,12.56,1085000],["Amman",31.95,35.93,1060000],["Dublin",53.34,-6.25,1059000],["Monrovia",6.31,-10.8,1041000],["Amsterdam",52.35,4.91,1031000],["Jerusalem",31.78,35.21,1029300],["Guatemala City",14.62,-90.53,1024000],["N'Djamena",12.12,15.05,989000],["Tegucigalpa",14.1,-87.22,946000],["Kingston",17.98,-76.77,937700],["Naypyidaw",19.77,96.12,930000],["Djibouti",11.6,43.15,923000],["Managua",12.15,-86.27,920000],["Niamey",13.52,2.11,915000],["Tirana",41.33,19.82,895350],["Kathmandu",27.72,85.31,895000],["Ulaanbaatar",47.92,106.91,885000],["Kigali",-1.95,30.06,860000],["Bishkek",42.88,74.58,837000],["Oslo",59.92,10.75,835000],["Bangui",4.37,18.56,831925],["Freetown",8.47,-13.24,827000],["Islamabad",33.7,73.16,780000],["Cotonou",6.4,2.52,762000],["Vientiane",17.97,102.6,754000],["Riga",56.95,24.1,742572],["Nouakchott",18.09,-15.98,742144],["Muscat",23.61,58.59,734697],["Ashgabat",37.95,58.38,727700],["Zagreb",45.8,16.0,722526],["Sarajevo",43.85,18.38,696731],["Chișinău",47.01,28.86,688134],["Lilongwe",-13.98,33.78,646750],["Asmara",15.33,38.93,620802],["Abu Dhabi",24.47,54.37,603492],["Port Louis",-20.17,57.5,595491],["Libreville",0.39,9.46,578156],["Manama",26.24,50.58,563920],["Vilnius",54.68,25.32,542366],["Skopje",42.0,21.43,494087],["Hargeisa",9.56,44.07,477876],["Pristina",42.67,21.17,465186],["Bloemfontein",-29.12,26.23,463064],["Bratislava",48.15,17.12,423737],["Bissau",11.87,-15.6,403339],["Tallinn",59.43,24.73,394024],["Wellington",-41.3,174.78,393400],["Valletta",35.9,14.51,368250],["Maseru",-29.32,27.48,361324],["Nur-Sultan",51.18,71.43,345604],["Bujumbura",-3.38,29.36,331700],["Canberra",-35.28,149.13,327700],["New Delhi",28.6,77.2,317797],["Ljubljana",46.06,14.51,314807],["Bandar Seri Begawan",4.88,114.93,296500],["Port-of-Spain",10.65,-61.52,294934],["Port Moresby",-9.46,147.19,283733],["Bern",46.92,7.47,275329],["Windhoek",-22.57,17.08,268132],["Georgetown",6.8,-58.17,264350],["Paramaribo",5.84,-55.17,254169],["Dili",-8.56,125.58,234331],["Nassau",25.08,-77.35,227940],["Sucre",-19.04,-65.26,224838],["Nicosia",35.17,33.37,224300],["Colombo",6.93,79.86,217000],["Gaborone",-24.65,25.91,208411],["Yamoussoukro",6.82,-5.28,206499],["Bridgetown",13.1,-59.62,191152],["Suva",-18.13,178.44,175399],["Reykjavík",64.15,-21.95,166212],["Malabo",3.75,8.78,155963],["Podgorica",42.47,19.27,145850],["Moroni",-11.7,43.24,128698],["Praia",14.92,-23.52,113364],["Malé",4.17,73.5,112927],["Juba",4.83,31.58,111975],["Luxembourg",49.61,6.13,107260],["Thimphu",27.47,89.64,98676],["Mbabane",-26.32,31.13,90138],["São Tomé",0.33,6.73,88219],["Honiara",-9.44,159.95,76328],["Apia",-13.84,-171.74,61916],["Andorra",42.5,1.52,53998],["Kingstown",13.15,-61.21,49485],["Port Vila",-17.73,168.32,44040],["Banjul",13.45,-16.59,43094],["Nuku'alofa",-21.14,-175.22,42620],["Castries",14.0,-61.0,37963],["Monaco",43.74,7.41,36371],["Vaduz",47.13,9.52,36281],["Saint John's",17.12,-61.85,35499],["Saint George's",12.05,-61.74,33734],["Victoria",-4.62,55.45,33576],["San Marino",43.94,12.44,29579],["Tarawa",1.34,173.02,28802],["Majuro",7.1,171.38,25400],["Roseau",15.3,-61.39,23336],["Basseterre",17.3,-62.72,21887],["Belmopan",17.25,-88.77,15220],["Melekeok",7.49,134.63,7026],["Funafuti",-8.52,179.22,4749],["Palikir",6.92,158.15,4645],["Vatican City",41.9,12.45,832]].map(([name,lat,lon,pop])=>({name:({'København':'Copenhagen','Nur-Sultan':'Astana'})[name]||name,x:lon,y:-lat,pop,k:0,m:pop>=5e6?6.5:pop>=1e6?9:13,w:0}));
 /* Larger state and province capitals (k=1: USA, Canada, Australia, Russia, Brazil, China, India, Mexico, Argentina) and other cities over 2 million (k=2), Natural Earth.
    They appear at deeper zoom than national capitals, which keep first claim on space. */
 CAPS.push(...[["Tlaxcala",19.32,-98.23,503878,1],["Xalapa",19.53,-96.92,452186,1],["Niterói",-22.9,-43.1,1500513,1],["Corrientes",-27.49,-58.81,340823,1],["Paraná",-31.73,-60.53,262295,1],["Simferopol",44.95,34.1,358108,1],["Vladikavkaz",43.05,44.67,364630,1],["Kaluga",54.52,36.27,338978,1],["Saransk",54.17,45.18,303394,1],["Yoshkar Ola",56.64,47.87,324406,1],["Morelia",19.73,-101.19,644306,1],["Tepic",21.51,-104.88,318781,1],["Pachuca",20.17,-98.73,319581,1],["Toluca",19.33,-99.67,1531000,1],["Dehra Dun",30.32,78.05,714223,1],["La Plata",-34.91,-57.96,694253,1],["Hartford",41.77,-72.68,913000,1],["Providence",41.82,-71.42,1277000,1],["Kursk",51.74,36.19,409431,1],["Tula",54.2,37.63,489486,1],["Tambov",52.73,41.43,301482,1],["Kurgan",55.46,65.34,343129,1],["Cheboksary",56.13,47.25,446781,1],["Makhachkala",42.98,47.5,554981,1],["Saltillo",25.42,-101.01,754000,1],["Durango",24.03,-104.67,457140,1],["Aguascalientes",21.88,-102.29,869000,1],["Villahermosa",18.0,-92.9,428564,1],["Cuernavaca",18.92,-99.24,834001,1],["Querétaro",20.63,-100.38,961000,1],["Haikou",20.05,110.32,2046189,1],["Fushun",41.87,123.87,1470000,1],["Columbus",39.98,-82.99,1270000,1],["Albany",42.67,-73.82,870716,1],["Harrisburg",40.27,-76.88,528892,1],["Vitória",-20.32,-40.37,1704000,1],["João Pessoa",-7.1,-34.88,956000,1],["San Luis",-33.3,-66.35,432310,1],["San Salvador de Jujuy",-24.18,-65.3,305891,1],["Ivanovo",57.01,41.01,420839,1],["Lipetsk",52.62,39.64,515655,1],["Orel",52.97,36.07,334552,1],["Belgorod",50.63,36.6,345289,1],["Vladimir",56.13,40.41,318648,1],["Izhevsk",56.85,53.23,631038,1],["Aracaju",-10.9,-37.12,685356,1],["Fredericton",45.95,-66.63,52337,1],["Santiago del Estero",-27.78,-64.27,354692,1],["Resistencia",-27.46,-58.99,387158,1],["Chandigarh",30.72,76.78,979000,1],["St. Paul",44.94,-93.08,734854,1],["Baton Rouge",30.46,-91.14,422072,1],["Austin",30.27,-97.74,1161000,1],["Indianapolis",39.75,-86.17,1436000,1],["Richmond",37.55,-77.45,912000,1],["Nalchik",43.5,43.62,307866,1],["Stavropol",45.05,41.98,363064,1],["Kaliningrad",54.7,20.5,434954,1],["Bryansk",53.26,34.43,427236,1],["Smolensk",54.78,32.05,320991,1],["Tver",56.86,35.89,400212,1],["Yaroslavl",57.62,39.87,606730,1],["Rostov",47.24,39.71,1052000,1],["Krasnodar",45.02,39.0,649851,1],["Penza",53.18,45.0,512602,1],["Ryazan",54.62,39.72,520173,1],["Voronezh",51.73,39.27,844000,1],["Chelyabinsk",55.16,61.44,1091000,1],["Kirov",58.59,49.67,457437,1],["Astrakhan",46.35,48.05,502533,1],["Orenburg",51.78,55.11,550204,1],["Saratov",51.58,46.03,843000,1],["Ulyanovsk",54.33,48.41,640680,1],["Omsk",54.99,73.4,1135000,1],["Tyumen",57.14,65.53,519119,1],["Kemerovo",55.34,86.09,477090,1],["Ulan-Ude",51.82,107.62,360278,1],["Khabarovsk",48.45,135.12,579000,1],["Mexicali",32.65,-115.48,885000,1],["Culiacán",24.83,-107.38,809000,1],["Hermosillo",29.1,-110.95,595811,1],["San Luis Potosí",22.17,-101.0,992000,1],["Oaxaca",17.08,-96.67,530728,1],["Hefei",31.85,117.28,2035000,1],["Shijiazhuang",38.05,114.48,2417000,1],["Hohhot",40.82,111.66,1726000,1],["Srinagar",34.1,74.81,1140000,1],["Thiruvananthapuram",8.5,76.95,954000,1],["Lucknow",26.86,80.91,2695000,1],["Ranchi",23.37,85.33,1044000,1],["Raipur",21.24,81.63,875000,1],["São Luís",-2.51,-44.27,1038000,1],["Porto Velho",-8.75,-63.9,306180,1],["Belo Horizonte",-19.91,-43.92,5575000,1],["Cuiabá",-15.57,-56.09,806000,1],["Teresina",-5.09,-42.78,907000,1],["Maceió",-9.62,-35.73,1186000,1],["Natal",-5.78,-35.24,1088000,1],["Iqaluit",63.75,-68.5,6124,1],["San Juan",-31.55,-68.52,447048,1],["Salta",-24.78,-65.42,512686,1],["Tucumán",-26.81,-65.22,830000,1],["Santa Fe",-31.62,-60.69,489505,1],["Amaravati",16.53,80.52,5800000,1],["Bhubaneswar",20.27,85.83,844000,1],["Sacramento",38.58,-121.47,1604000,1],["Salt Lake City",40.78,-111.93,966000,1],["Oklahoma City",35.47,-97.52,788000,1],["Raleigh",35.82,-78.64,1163515,1],["Nashville",36.17,-86.78,877000,1],["Sevastopol",44.6,33.46,379200,1],["Tomsk",56.49,84.98,535479,1],["Murmansk",68.97,33.1,319263,1],["Archangel",64.57,40.55,356051,1],["Nizhny Novgorod",56.33,44.0,1278000,1],["Volgograd",48.71,44.5,984000,1],["Ufa",54.79,56.04,1018000,1],["Yekaterinburg",56.85,60.6,1313000,1],["Samara",53.2,50.15,1137000,1],["Kazan",55.75,49.12,1115000,1],["Barnaul",53.35,83.75,599579,1],["Novosibirsk",55.03,82.96,1389000,1],["Irkutsk",52.32,104.25,586695,1],["Krasnoyarsk",56.02,92.86,925000,1],["Chita",52.06,113.47,308500,1],["Vladivostok",43.13,131.91,587022,1],["Chihuahua",28.65,-106.09,793000,1],["Tuxtla Gutiérrez",16.75,-93.15,481128,1],["Mérida",20.97,-89.62,965000,1],["Perm",58.0,56.25,997000,1],["Xining",36.62,101.77,1048000,1],["Bhopal",23.25,77.41,1727000,1],["Manaus",-3.1,-60.0,1753000,1],["Campo Grande",-20.45,-54.62,778000,1],["Florianópolis",-27.58,-48.52,1023000,1],["Winnipeg",49.88,-97.17,632063,1],["Regina",50.45,-104.62,176183,1],["Victoria",48.43,-123.35,289625,1],["Yellowknife",62.44,-114.4,19234,1],["Whitehorse",60.72,-135.05,23276,1],["Macapá",0.03,-51.05,499166,1],["Québec",46.84,-71.25,624177,1],["Halifax",44.65,-63.6,359111,1],["St. John's",47.58,-52.68,131469,1],["Charlottetown",46.25,-63.13,42402,1],["Mendoza",-32.88,-68.82,893000,1],["Córdoba",-31.4,-64.18,1452000,1],["Posadas",-27.36,-55.89,357119,1],["Darwin",-12.43,130.85,93080,1],["Adelaide",-34.93,138.6,1145000,1],["Brisbane",-27.45,153.03,1860000,1],["Hobart",-42.85,147.3,80870,1],["Honolulu",21.31,-157.86,786000,1],["Phoenix",33.54,-112.07,3551000,1],["Boston",42.33,-71.07,4467000,1],["St. Petersburg",59.94,30.31,4553000,1],["Guadalajara",20.67,-103.33,4198000,1],["Puebla",19.05,-98.2,2195000,1],["Lanzhou",36.06,103.79,2561000,1],["Nanning",22.82,108.32,2167000,1],["Guiyang",26.58,106.72,3662000,1],["Chongqing",29.57,106.59,6461000,1],["Fuzhou",26.08,119.3,2606000,1],["Guangzhou",23.15,113.32,8829000,1],["Xian",34.28,108.89,4009000,1],["Taiyuan",37.88,112.54,2913000,1],["Wuhan",30.58,114.27,7243000,1],["Changsha",28.2,112.97,2604000,1],["Kunming",25.07,102.68,2931000,1],["Zhengzhou",34.76,113.66,2636000,1],["Shenyeng",41.81,123.45,4787000,1],["Jinan",36.68,116.99,2798000,1],["Tianjin",39.13,117.2,7180000,1],["Nanchang",28.68,115.88,2350000,1],["Nanjing",32.05,118.78,3679000,1],["Hangzhou",30.25,120.17,3007000,1],["Changchun",43.87,125.34,3183000,1],["Harbin",45.75,126.65,3621000,1],["Hyderabad",17.4,78.48,6376000,1],["Jaipur",26.92,75.81,2917000,1],["Patna",25.63,85.13,2158000,1],["Chennai",13.09,80.28,7163000,1],["Belém",-1.45,-48.48,2167000,1],["Porto Alegre",-30.05,-51.2,3917000,1],["Curitiba",-25.42,-49.32,3084000,1],["Fortaleza",-3.75,-38.58,3602319,1],["Salvador",-12.97,-38.48,3484000,1],["Edmonton",53.55,-113.5,1058000,1],["Goiânia",-16.72,-49.3,2022000,1],["Recife",-8.07,-34.92,3651000,1],["Perth",-31.95,115.84,1532000,1],["Denver",39.74,-104.99,2313000,1],["Atlanta",33.83,-84.4,4506000,1],["Monterrey",25.67,-100.33,3712000,1],["Ürümqi",43.81,87.57,3575000,1],["Chengdu",30.67,104.07,4123000,1],["Bengaluru",12.97,77.56,6787000,1],["Toronto",43.7,-79.42,5213000,1],["Melbourne",-37.82,144.97,4170000,1],["Shanghai",31.22,121.43,14987000,1],["Mumbai",19.02,72.86,18978000,1],["Kolkata",22.5,88.32,14787000,1],["Rio de Janeiro",-22.92,-43.23,11748000,1],["São Paulo",-23.56,-46.63,18845000,1],["Sydney",-33.92,151.18,4630000,1],["Manchester",53.5,-2.25,2230000,2],["Incheon",37.48,126.64,2550000,2],["Xiamen",24.45,118.08,2519000,2],["Nanchong",30.78,106.13,2174000,2],["Jinxi",40.75,120.83,2426000,2],["Yantai",37.53,121.4,2116000,2],["Zaozhuang",34.88,117.57,2145000,2],["Xuzhou",34.28,117.18,2091000,2],["Jilin",43.85,126.55,2396000,2],["Baltimore",39.3,-76.62,2255000,2],["Birmingham",52.48,-1.92,2285000,2],["İzmir",38.44,27.15,2587000,2],["Busan",35.1,129.01,3480000,2],["Ibadan",7.38,3.93,2628000,2],["Dalian",38.92,121.63,3167000,2],["Qingdao",36.09,120.33,2866000,2],["Linyi",35.08,118.33,2082000,2],["Wenzhou",28.02,120.65,2350000,2],["Fukuoka",33.6,130.41,2792000,2],["Nagoya",35.16,136.91,3230000,2],["Sendai",38.29,141.02,2250000,2],["Indore",22.72,75.86,2026000,2],["Campinas",-22.9,-47.1,2791000,2],["Taichung",24.15,120.68,2629323,2],["Santa Cruz",-17.75,-63.23,2102998,2],["San Juan",18.44,-66.13,2478905,2],["Kaohsiung",22.63,120.27,2769072,2],["Shenzhen",22.55,114.12,7581000,2],["Zibo",36.8,118.05,3061000,2],["Minneapolis",44.98,-93.25,2616000,2],["Seattle",47.57,-122.34,3074000,2],["San Diego",32.82,-117.18,2916000,2],["St. Louis",38.64,-90.24,2199000,2],["Dallas",32.82,-96.84,4798000,2],["Maracaibo",10.73,-71.66,2072000,2],["Tampa",27.95,-82.46,2314000,2],["Philadelphia",40.0,-75.17,5492000,2],["Detroit",42.33,-83.08,4101000,2],["Ho Chi Minh City",10.78,106.69,5314000,2],["Barcelona",41.39,2.18,4920000,2],["Aleppo",36.23,37.17,2738000,2],["Jeddah",21.52,39.22,3012000,2],["Lahore",31.56,74.35,6577000,2],["Karachi",24.87,66.99,12130000,2],["Durban",-29.86,30.98,2729000,2],["Kano",12.0,8.52,3140000,2],["Medan",3.58,98.65,2115000,2],["Naples",40.84,14.24,2250000,2],["Milan",45.47,9.2,2945000,2],["Dongguan",23.05,113.74,4528000,2],["Bandung",-6.95,107.57,2394000,2],["Surabaya",-7.25,112.75,2845000,2],["Guayaquil",-2.22,-79.92,2514000,2],["Medellín",6.28,-75.58,3297000,2],["Cali",3.4,-76.5,2254000,2],["Alexandria",31.2,29.95,4165000,2],["Hiroshima",34.39,132.44,2045000,2],["Baotou",40.65,109.82,2036000,2],["Sapporo",43.08,141.34,2544000,2],["Delhi",28.67,77.23,15926000,2],["Pune",18.53,73.85,4672000,2],["Nagpur",21.17,79.09,2454000,2],["Tel Aviv",32.08,34.77,3112000,2],["Mashhad",36.27,59.57,2469000,2],["Kanpur",26.46,80.32,3162000,2],["Ahmedabad",23.03,72.58,5375000,2],["Surat",21.2,72.84,3842000,2],["Montréal",45.5,-73.59,3678000,2],["Chattogram",22.33,91.8,4529000,2],["San Francisco",37.77,-122.42,3450000,2],["Houston",29.82,-95.34,4459000,2],["Miami",25.79,-80.23,5585000,2],["Chicago",41.83,-87.75,8990000,2],["Casablanca",33.6,-7.62,3181000,2],["Ōsaka",34.75,135.46,11294000,2],["Vancouver",49.28,-123.12,2313328,2],["Los Angeles",33.99,-118.18,12500000,2],["New York",40.75,-73.98,19040000,2],["Istanbul",41.11,29.01,10061000,2],["Lagos",6.45,3.39,9466000,2],["Hong Kong",22.31,114.18,7206000,2]].map(([name,lat,lon,pop,k])=>({name,x:lon,y:-lat,pop,k,m:k===1?(pop>=2e6?11:14):(pop>=8e6?9:pop>=4e6?12:15),w:0})).sort((a,b)=>a.m-b.m||b.pop-a.pop));
@@ -232,7 +292,7 @@ function offsetMin(tz,t){
 }
 const two=n=>String(n).padStart(2,'0');
 const fmtOff=o=>{const a=Math.abs(o),h=Math.floor(a/60),m=a%60;return 'UTC'+(o<0?'−':'+')+h+(m?':'+two(m):'')};
-const dayFmt=new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
+let dayFmt=new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
 const fmtDay=d=>dayFmt.format(new Date(d*86400000));
 function fmtDur(ms){
   const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;
@@ -241,7 +301,7 @@ function fmtDur(ms){
   if(m)return m+' min '+two(x)+' s';
   return x+' s';
 }
-const fmtLon=l=>Math.abs(l).toFixed(1)+'°'+(l>=0?' E':' W');
+const fmtLon=l=>num(Math.abs(l),1)+'° '+T(l>=0?'E':'W');
 
 /* Apparent solar midnight: the meridian where apparent solar time is 00:00 */
 function solar(t){
@@ -274,7 +334,7 @@ function moonPos(t){
   const ga=357.528+.9856003*d,ls=280.46+.9856474*d+1.915*s(ga)+.02*s(2*ga),el=((lam-ls)%360+360)%360;
   return {lat:dec/RAD,lon,frac:(1-Math.cos(el*RAD))/2,waxing:el<180};
 }
-const fmtLat=l=>Math.abs(l).toFixed(1)+'°'+(l>=0?' N':' S');
+const fmtLat=l=>num(Math.abs(l),1)+'° '+T(l>=0?'N':'S');
 /* Day/night layer: a 0.5° grid of sun elevation, lighter by day, darker by night, soft through twilight */
 const SW=720,SH=360,shade=document.createElement('canvas');shade.width=SW;shade.height=SH;
 const shCtx=shade.getContext('2d'),shImg=shCtx.createImageData(SW,SH);let shadeT=-1;
@@ -299,6 +359,37 @@ function drawMoon(g,X,Y,r,frac,wax){
   g.strokeStyle='rgba(241,244,251,.75)';g.lineWidth=1.2;g.beginPath();g.arc(X,Y,r,0,7);g.stroke();
 }
 
+
+/* Sunrise and sunset (NOAA solar position; about a minute of accuracy) */
+function sunCalc(t){
+  const T2=(t/86400000+2440587.5-2451545)/36525;
+  const L0=((280.46646+T2*(36000.76983+T2*.0003032))%360+360)%360,M=357.52911+T2*(35999.05029-.0001537*T2),e=.016708634-T2*(.000042037+.0000001267*T2);
+  const C=Math.sin(M*RAD)*(1.914602-T2*(.004817+.000014*T2))+Math.sin(2*M*RAD)*(.019993-.000101*T2)+Math.sin(3*M*RAD)*.000289;
+  const om=125.04-1934.136*T2,lam=L0+C-.00569-.00478*Math.sin(om*RAD);
+  const eps=(23+(26+(21.448-T2*(46.815+T2*(.00059-T2*.001813)))/60)/60+.00256*Math.cos(om*RAD))*RAD;
+  const decl=Math.asin(Math.sin(eps)*Math.sin(lam*RAD)),y=Math.tan(eps/2)**2;
+  const eot=4/RAD*(y*Math.sin(2*L0*RAD)-2*e*Math.sin(M*RAD)+4*e*y*Math.sin(M*RAD)*Math.cos(2*L0*RAD)-.5*y*y*Math.sin(4*L0*RAD)-1.25*e*e*Math.sin(2*M*RAD));
+  return {decl,eot};
+}
+function sunTimes(c,t){
+  const off=offsetMin(c.tz,t)??0,day=Math.floor((t+off*60000)/86400000);
+  const loc=ms=>{const o=offsetMin(c.tz,ms)??off,d=new Date(ms+o*60000);return two(d.getUTCHours())+':'+two(d.getUTCMinutes())};
+  const fix=ms=>ms+86400000*(day-Math.floor((ms+off*60000)/86400000));
+  let noon=fix(day*86400000+(720-4*c.lon)*60000);
+  for(let i=0;i<2;i++)noon=fix(day*86400000+(720-4*c.lon-sunCalc(noon).eot)*60000);
+  const cosH=ms=>{const d=sunCalc(ms).decl,ph=c.lat*RAD;return(Math.cos(90.833*RAD)-Math.sin(ph)*Math.sin(d))/(Math.cos(ph)*Math.cos(d))};
+  const x=cosH(noon),r={day,noon:loc(noon),smid:loc(noon+43200000)};
+  if(x>1){r.polar='night';return r}
+  if(x<-1){r.polar='day';return r}
+  let rise=noon-Math.acos(x)/RAD*240000,set=noon+Math.acos(x)/RAD*240000;
+  const xr=cosH(rise),xs=cosH(set);
+  if(Math.abs(xr)<=1)rise=noon-Math.acos(xr)/RAD*240000;
+  if(Math.abs(xs)<=1)set=noon+Math.acos(xs)/RAD*240000;
+  const L=Math.round((set-rise)/60000);
+  r.rise=loc(rise);r.set=loc(set);r.len=`${Math.floor(L/60)} h ${two(L%60)} min`;
+  return r;
+}
+
 /* ---------- clock ---------- */
 let live=true,speed=1,anchorSim=0,anchorReal=0,clockUTC=false,dayNight=false;
 try{dayNight=localStorage.getItem('midnight-daynight')==='1'}catch(e){}
@@ -311,7 +402,8 @@ function goLive(){live=true;speed=1;dirtyAll();}
 function nyTarget(t){const u=new Date(t),Y=u.getUTCFullYear();return(u.getUTCMonth()===0&&u.getUTCDate()===1&&u.getUTCHours()<13)?Y:Y+1}
 
 /* ---------- state for one instant ---------- */
-let Z=null,zMesh=null,landP=null,coastP=null,bordP=null,st=null,sel=-1,hov=-1;
+let Z=null,zMeshL=null,landL=null,coastL=null,bordL=null,st=null,sel=-1,hov=-1,moving=0,lastFast=false;
+const isFast=()=>performance.now()-moving<220||(!live&&speed>60);
 function mkGroup(off,t){
   const lt=t+off*60000,day=Math.floor(lt/86400000),md=lt-day*86400000,ld=new Date(lt);
   return {off,day,h:Math.floor(md/3600000),mi:Math.floor(md/60000)%60,y:ld.getUTCFullYear(),mo:ld.getUTCMonth(),d:ld.getUTCDate(),cities:[],nz:0,area:0,lon:null};
@@ -349,6 +441,27 @@ function fillPath(A,gs,P){
     let a=0;for(let k=0,m=p.length-1;k<p.length;m=k++)a+=(p[m][0]-p[k][0])*(p[m][1]+p[k][1]);area+=a/2;
   }
   return {P,area:Math.abs(area)};
+}
+/* Simplified copies of the shared arcs (Douglas-Peucker), so shared borders stay consistent at every level */
+const LODT=[0,.12,.5];
+function simplifyArcs(A,tol){const t2=tol*tol;return A.map(a=>{const n=a.length;if(n<=2)return a;const keep=new Uint8Array(n);keep[0]=keep[n-1]=1;const stk=[[0,n-1]];
+  while(stk.length){const[i0,i1]=stk.pop(),[x0,y0]=a[i0],[x1,y1]=a[i1],dx=x1-x0,dy=y1-y0,L=dx*dx+dy*dy;let md=-1,mi=-1;
+    for(let i=i0+1;i<i1;i++){const[x,y]=a[i];let d;if(!L)d=(x-x0)**2+(y-y0)**2;else{let u=((x-x0)*dx+(y-y0)*dy)/L;u=u<0?0:u>1?1:u;d=(x0+u*dx-x)**2+(y0+u*dy-y)**2}if(d>md){md=d;mi=i}}
+    if(md>t2){keep[mi]=1;stk.push([i0,mi],[mi,i1])}}
+  return a.filter((_,i)=>keep[i])})}
+/* Zone-id raster (0.5°) used to place extra time labels inside zones */
+const ZR={w:720,h:292,id:null};
+function buildZoneRaster(){
+  const c=document.createElement('canvas');c.width=ZR.w;c.height=ZR.h;const g=c.getContext('2d',{willReadFrequently:true});
+  g.setTransform(2,0,0,2,360,-YT*2);Z.forEach((z,i)=>{g.fillStyle=`rgb(${(i+1)*3},0,0)`;g.fill(z.PL[1],'evenodd')});
+  const d=g.getImageData(0,0,ZR.w,ZR.h).data;ZR.id=new Int16Array(ZR.w*ZR.h);
+  for(let j=0,o=0;j<ZR.w*ZR.h;j++,o+=4){const r=d[o];ZR.id[j]=(d[o+3]===255&&r%3===0&&r>0&&!d[o+1]&&!d[o+2])?r/3-1:-1}
+}
+function zoneAt(lon,yw){
+  const i=Math.floor((lon+180)*2),j=Math.floor((yw-YT)*2);if(!ZR.id||i<1||j<1||i>=ZR.w-1||j>=ZR.h-1)return -1;
+  const v=ZR.id[j*ZR.w+i];if(v<0)return -1;
+  for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(ZR.id[(j+b)*ZR.w+i+a]!==v)return -1;   // interior only
+  return v;
 }
 const isEdge=(x,y,px,py)=>(Math.abs(Math.abs(x)-180)<1e-4&&Math.abs(Math.abs(px)-180)<1e-4)||(y<=-86.9&&py<=-86.9)||(y>=63.9&&py>=63.9);
 function meshPath(A,keep){
@@ -397,40 +510,58 @@ const hit=(b)=>boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);
 function drawBase(){
   const g=bg;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,base.width,base.height);boxes=[];
   if(!Z||!st)return;
-  const ks=copies(),s=V.s;
+  const ks=copies(),s=V.s,fast=isFast(),tol=fast?2.5:.6,l=LODT[2]*s<=tol?2:LODT[1]*s<=tol?1:0;
+  lastFast=fast;
   if(dayNight&&(shadeT<0||Math.abs(st.t-shadeT)>10000))buildShade(st.t);
   for(const k of ks){
     setT(g,k);
     g.fillStyle='#0b1529';g.fillRect(-180,-87,360,151);
-    g.fillStyle='#1a2740';g.fill(landP,'evenodd');
-    Z.forEach((z,i)=>{const gr=st.zi[i];if(!gr)return;const a=gr.cat==='cele'?.72:gr.mid?.6:gr.cat==='new'?.46:.36;g.fillStyle=`rgba(${COL[gr.cat]},${a})`;g.fill(z.P,'evenodd')});
+    g.fillStyle='#1a2740';g.fill(landL[l],'evenodd');
+    Z.forEach((z,i)=>{const gr=st.zi[i];if(!gr)return;const a=gr.cat==='cele'?.72:gr.mid?.6:gr.cat==='new'?.46:.36;g.fillStyle=`rgba(${COL[gr.cat]},${a})`;g.fill(z.PL[l],'evenodd')});
     if(dayNight){g.imageSmoothingEnabled=true;g.drawImage(shade,0,6,SW,302,-180,-87,360,151)}
     g.lineJoin='round';g.lineCap='round';
-    g.lineWidth=.6/s;g.strokeStyle='rgba(160,185,230,.3)';g.stroke(bordP);
-    g.lineWidth=.8/s;g.strokeStyle='rgba(180,205,245,.5)';g.stroke(coastP);
-    g.lineWidth=1/s;g.strokeStyle='rgba(255,255,255,.34)';g.stroke(zMesh);
+    g.lineWidth=.6/s;g.strokeStyle='rgba(160,185,230,.3)';g.stroke(bordL[l]);
+    g.lineWidth=.8/s;g.strokeStyle='rgba(180,205,245,.5)';g.stroke(coastL[l]);
+    g.lineWidth=1/s;g.strokeStyle='rgba(255,255,255,.34)';g.stroke(zMeshL[l]);
     Z.forEach((z,i)=>{const gr=st.zi[i];if(!gr||!(gr.mid||gr.cat==='cele'))return;
-      g.lineWidth=5/s;g.strokeStyle=gr.cat==='cele'?'rgba(255,105,170,.45)':'rgba(56,198,201,.45)';g.stroke(z.O);
-      g.lineWidth=1.8/s;g.strokeStyle='#fff';g.stroke(z.O)});
-    if(hov>=0&&hov!==sel){g.lineWidth=1.6/s;g.strokeStyle='rgba(255,255,255,.85)';g.stroke(Z[hov].O)}
-    if(sel>=0){g.lineWidth=2.6/s;g.strokeStyle='#fff';g.setLineDash([5/s,4/s]);g.stroke(Z[sel].O);g.setLineDash([])}
+      g.lineWidth=5/s;g.strokeStyle=gr.cat==='cele'?'rgba(255,105,170,.45)':'rgba(56,198,201,.45)';g.stroke(z.OL[l]);
+      g.lineWidth=1.8/s;g.strokeStyle='#fff';g.stroke(z.OL[l])});
+    if(hov>=0&&hov!==sel){g.lineWidth=1.6/s;g.strokeStyle='rgba(255,255,255,.85)';g.stroke(Z[hov].OL[l])}
+    if(sel>=0){g.lineWidth=2.6/s;g.strokeStyle='#fff';g.setLineDash([5/s,4/s]);g.stroke(Z[sel].OL[l]);g.setLineDash([])}
   }
-  /* zone labels: local time + offset */
+  /* zone labels: local time + offset. One per zone at its centre, plus sparse repeats when zoomed in */
   g.setTransform(dpr,0,0,dpr,0,0);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
-  const L=[];Z.forEach((z,i)=>{const gr=st.zi[i];if(gr&&z.lp)L.push({z,gr,i,pr:(gr.mid||gr.cat==='cele'?1e9:0)+z.area})});
-  L.sort((a,b)=>b.pr-a.pr);
-  const done=new Set();
-  for(const k of ks)for(const l of L){
-    const X=sx(l.z.lp[0],k),Y=sy(-l.z.lp[1]);if(X<-30||X>W+30||Y<0||Y>H)continue;
-    const hot=l.gr.mid||l.gr.cat==='cele';
-    const t1=two(l.gr.h)+':'+two(l.gr.mi),t2=fmtOff(l.gr.off);
+  const placed=new Map();
+  const put=(i,gr,X,Y)=>{
+    const hot=gr.mid||gr.cat==='cele',t1=two(gr.h)+':'+two(gr.mi),t2=fmtOff(gr.off);
     g.font=`800 ${hot?15:13}px Manrope, system-ui, sans-serif`;const w1=g.measureText(t1).width;
     g.font='700 11px Manrope, system-ui, sans-serif';const w2=g.measureText(t2).width;
     const w=Math.max(w1,w2)/2+4,b=[X-w,Y-15,X+w,Y+15];
-    if(hit(b))continue;boxes.push(b);
+    if(hit(b)||hitAny(obst,b))return false;boxes.push(b);   // stay clear of labels and of the clock box, card and buttons
     g.lineWidth=3.5;g.strokeStyle='rgba(4,8,18,.88)';
     g.font=`800 ${hot?15:13}px Manrope, system-ui, sans-serif`;g.strokeText(t1,X,Y-6);g.fillStyle='#fff';g.fillText(t1,X,Y-6);
     g.font='700 11px Manrope, system-ui, sans-serif';g.strokeText(t2,X,Y+8);g.fillStyle=hot?'#fff':'#c3cee3';g.fillText(t2,X,Y+8);
+    (placed.get(i)||placed.set(i,[]).get(i)).push([X,Y]);return true;
+  };
+  const L=[];Z.forEach((z,i)=>{const gr=st.zi[i];if(gr&&z.lp)L.push({z,gr,i,pr:(gr.mid||gr.cat==='cele'?1e9:0)+z.area})});
+  L.sort((a,b)=>b.pr-a.pr);
+  for(const k of ks)for(const q of L){const X=sx(q.z.lp[0],k),Y=sy(-q.z.lp[1]);if(X<-30||X>W+30||Y<0||Y>H)continue;put(q.i,q.gr,X,Y)}
+  if(!fast&&ZR.id){
+    const gw=[.25,.375,.5,.75,1,1.5,2,3,4,6,8,12,16,24,32,48,64,96].find(v=>v*s>=200)||96,gh=gw*.7,M2=200*200;   // candidate spots 200–300 px apart, fixed to the map so they move with it
+    const r0=Math.floor((V.cy-H/2/s)/gh),r1=Math.ceil((V.cy+H/2/s)/gh),c0=Math.floor((V.cx-W/2/s)/gw)-1,c1=Math.ceil((V.cx+W/2/s)/gw)+1;
+    for(let r=r0;r<=r1;r++){const wy=r*gh;if(wy<YT+1||wy>YB-1)continue;
+      for(let c=c0;c<=c1;c++){const wx=(c+(r&1?.5:0))*gw,X=(wx-V.cx)*s+W/2,Y=(wy-V.cy)*s+H/2;
+        if(X<40||X>W-40||Y<40||Y>H-40)continue;
+        const i=zoneAt(((wx+180)%360+360)%360-180,wy);if(i<0||!st.zi[i])continue;
+        if((placed.get(i)||[]).some(([px,py])=>(px-X)**2+(py-Y)**2<M2))continue;   // keep repeats of one zone well apart
+        put(i,st.zi[i],X,Y);
+      }}
+    /* any zone on screen still without a label gets one, as near the middle as it fits */
+    const cand=[];
+    for(let Y=45;Y<H-45;Y+=60)for(let X=45;X<W-45;X+=60)cand.push([X,Y,(X-W/2)**2+(Y-H/2)**2]);
+    cand.sort((a,b)=>a[2]-b[2]);
+    for(const[X,Y]of cand){const wx=V.cx+(X-W/2)/s,wy=V.cy+(Y-H/2)/s;if(wy<YT+1||wy>YB-1)continue;
+      const i=zoneAt(((wx+180)%360+360)%360-180,wy);if(i<0||!st.zi[i]||placed.has(i))continue;put(i,st.zi[i],X,Y)}
   }
 }
 
@@ -451,7 +582,7 @@ function drawOver(t,ts,dt){
   for(const k of ks){const X=sx(sol.lon,k);if(X<-40||X>W+40)continue;
     g.lineCap='butt';g.strokeStyle='rgba(255,59,48,.22)';g.lineWidth=10;g.beginPath();g.moveTo(X,y0);g.lineTo(X,y1);g.stroke();
     g.strokeStyle='#ff3b30';g.lineWidth=2.4;g.beginPath();g.moveTo(X,y0);g.lineTo(X,y1);g.stroke();
-    const txt='Solar midnight · '+fmtLon(sol.lon);g.font='800 13px Manrope, system-ui, sans-serif';const w=g.measureText(txt).width+18;
+    const txt=T('pill')(fmtLon(sol.lon));g.font='800 13px Manrope, system-ui, sans-serif';const w=g.measureText(txt).width+18;
     const lx=Math.max(6,Math.min(X-w/2,W-w-6));let ly=y0+10;for(let n=0;n<3;n++){const o=obst.find(o=>lx<o[2]+6&&lx+w>o[0]-6&&ly<o[3]+6&&ly+26>o[1]-6);if(!o)break;ly=o[3]+8}
     pills.push([txt,lx,ly,w]);
   }
@@ -485,8 +616,8 @@ function drawOver(t,ts,dt){
       if(pulse){const ph=(tt/1700+i*.137)%1;g.strokeStyle=`rgba(${colr},${(1-ph)*.85})`;g.lineWidth=1.6;g.beginPath();g.arc(X,Y,3+ph*11,0,7);g.stroke()}
       else{g.strokeStyle=`rgba(${colr},.8)`;g.lineWidth=1.6;g.beginPath();g.arc(X,Y,7,0,7);g.stroke()}
       g.fillStyle=`rgb(${colr})`;g.beginPath();g.arc(X,Y,3.2,0,7);g.fill();
-      g.font='800 12.5px Manrope, system-ui, sans-serif';const w=g.measureText(c.name).width,b=[X+7,Y-9,X+11+w,Y+9];
-      if(!ob.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1])){ob.push(b);g.textAlign='left';g.lineWidth=3.5;g.strokeStyle='rgba(4,8,18,.9)';g.strokeText(c.name,X+8,Y);g.fillStyle='#fff';g.fillText(c.name,X+8,Y)}
+      g.font='800 12.5px Manrope, system-ui, sans-serif';const w=g.measureText(c.dn).width,b=[X+7,Y-9,X+11+w,Y+9];
+      if(!ob.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1])){ob.push(b);g.textAlign='left';g.lineWidth=3.5;g.strokeStyle='rgba(4,8,18,.9)';g.strokeText(c.dn,X+8,Y);g.fillStyle='#fff';g.fillText(c.dn,X+8,Y)}
     }else{g.fillStyle='rgba(235,242,255,.6)';g.beginPath();g.arc(X,Y,1.7,0,7);g.fill()}
   });
   /* capitals and big cities: names appear as you zoom in, national capitals first, then by size */
@@ -497,14 +628,14 @@ function drawOver(t,ts,dt){
       if(hot.some(([hx,hy])=>Math.abs(hx-X)<7&&Math.abs(hy-Y)<7))continue;
       const r=c.k?3:4,d=[X-r,Y-r,X+r,Y+r];if(hitAny(ob,d))continue;
       const f=c.k?1:0;if(f!==fk){g.font=f?'600 11.5px Manrope, system-ui, sans-serif':'700 12px Manrope, system-ui, sans-serif';fk=f}
-      const w=c.w||(c.w=g.measureText(c.name).width);
+      const w=c.w||(c.w=g.measureText(c.dn).width);
       const q=c.k?10:0,pad=bb=>[bb[0]-q,bb[1]-q,bb[2]+q,bb[3]+q];
       let b=[X+6,Y-8,X+10+w,Y+8],L=X+7;
       if(hitAny(ob,pad(b))){b=[X-10-w,Y-8,X-6,Y+8];L=X-8-w;if(hitAny(ob,pad(b)))continue}
       if(c.k===0){g.fillStyle='#e8edf7';g.beginPath();g.arc(X,Y,3.4,0,7);g.fill();g.fillStyle='#0b1529';g.beginPath();g.arc(X,Y,1.5,0,7);g.fill()}
       else if(c.k===1){g.fillStyle='#c9d3e6';g.beginPath();g.arc(X,Y,2.8,0,7);g.fill();g.fillStyle='#0b1529';g.beginPath();g.arc(X,Y,1.1,0,7);g.fill()}
       else{g.fillStyle='#c9d3e6';g.beginPath();g.arc(X,Y,2.2,0,7);g.fill()}
-      ob.push(d,b);g.lineWidth=3;g.strokeStyle='rgba(4,8,18,.85)';g.strokeText(c.name,L,Y);g.fillStyle=c.k?'#c3cde0':'#dfe6f3';g.fillText(c.name,L,Y);
+      ob.push(d,b);g.lineWidth=3;g.strokeStyle='rgba(4,8,18,.85)';g.strokeText(c.dn,L,Y);g.fillStyle=c.k?'#c3cde0':'#dfe6f3';g.fillText(c.dn,L,Y);
     }
   }
   for(const[txt,lx,ly,w] of pills){g.fillStyle='#ff3b30';g.beginPath();g.roundRect?g.roundRect(lx,ly,w,26,13):g.rect(lx,ly,w,26);g.fill();
@@ -523,74 +654,107 @@ function drawOver(t,ts,dt){
 }
 
 /* ---------- panel ---------- */
-const cityList=(g,n)=>esc(g.cities.slice(0,n).map(c=>c.name).join(', ')||'Open ocean');
+const cityList=(g,n)=>esc(g.cities.slice(0,n).map(c=>c.dn).join(', ')||T('openOcean'));
 function rowHTML(g,cls){
-  return `<button class="row ${cls}" data-off="${g.off}"><span class="t">${two(g.h)}:${two(g.mi)}</span><span class="z">${fmtOff(g.off)} · ${fmtDay(g.day)}</span><span class="c">${cityList(g,8)}</span></button>`;
+  return `<button class="row ${cls}" data-off="${g.off}"><span class="t">${two(g.h)}:${two(g.mi)}</span><span class="z">${fmtOff(g.off)} · ${esc(fmtDay(g.day))}</span><span class="c">${cityList(g,8)}</span></button>`;
 }
 const sw=c=>`<i style="background:rgba(${COL[c]},.75)"></i>`;
+let sunIdx=-1;
+function initSunCity(){
+  let n=null;try{n=localStorage.getItem('midnight-suncity')}catch(e){}
+  let i=n?CITIES.findIndex(c=>c.name===n):-1;
+  if(i<0)i=CITIES.findIndex(c=>c.tz===vtz);
+  if(i<0){const t=Date.now(),vo=offsetMin(vtz,t);i=CITIES.findIndex(c=>offsetMin(c.tz,t)===vo)}
+  sunIdx=i<0?0:i;
+}
+function fillSunSelect(){
+  const col=new Intl.Collator(lang==='lv'?'lv':'en');
+  $('sunCity').innerHTML=CITIES.map((c,i)=>i).sort((a,b)=>col.compare(CITIES[a].dn,CITIES[b].dn)).map(i=>`<option value="${i}"${i===sunIdx?' selected':''}>${esc(CITIES[i].dn)}</option>`).join('');
+}
+function renderSun(t){
+  const c=CITIES[sunIdx];if(!c)return;const r=sunTimes(c,t);
+  let h=`<span>${T('date')}</span><b>${esc(fmtDay(r.day))}</b>`;
+  if(r.polar)h+=`<span class="w">${T(r.polar==='night'?'polarN':'polarD')}</span>`;
+  else h+=`<span>${T('rise')}</span><b>${r.rise}</b><span>${T('set')}</span><b>${r.set}</b><span>${T('len')}</span><b>${r.len}</b>`;
+  $('suntimes').innerHTML=h+`<span>${T('noon')}</span><b>${r.noon}</b><span>${T('smid')}</span><b>${r.smid}</b>`;
+}
 function renderPanel(t){
   const S=st,u=new Date(t);
-  const vo=offsetMin(vtz,t),asUTC=clockUTC||vo===null,lt=t+(asUTC?0:vo)*60000,ld=new Date(lt);
+  const vo=offsetMin(vtz,t),asUTC=clockUTC||vo===null,lt=t+(asUTC?0:vo)*60000,ld=new Date(lt),vc=pn(vcity);
   $('utc').textContent=`${two(ld.getUTCHours())}:${two(ld.getUTCMinutes())}:${two(ld.getUTCSeconds())}`;
-  $('sub').innerHTML=(asUTC?'UTC':`${esc(vcity)} time`)+` · ${esc(fmtDay(Math.floor(lt/86400000)))}`+(ld.getUTCFullYear()!==new Date().getUTCFullYear()?' '+ld.getUTCFullYear():'')+(live?'':` · <em>simulated${speed>1?' '+speed+'×':''}</em>`);
+  $('sub').innerHTML=(asUTC?'UTC':esc(T('localOf')(vc)))+` · ${esc(fmtDay(Math.floor(lt/86400000)))}`+(ld.getUTCFullYear()!==new Date().getUTCFullYear()?' '+ld.getUTCFullYear():'')+(live?'':` · <em>${esc(T('sim')(speed))}</em>`);
   $('cLocal').setAttribute('aria-pressed',!asUTC);$('cUTC').setAttribute('aria-pressed',asUTC);
   $('bDN').setAttribute('aria-pressed',dayNight);$('vTZ').setAttribute('aria-pressed',!dayNight);$('vDN').setAttribute('aria-pressed',dayNight);
-  if(vo!==null){const g=mkGroup(vo,t);$('you').textContent=`Your time: ${two(g.h)}:${two(g.mi)} in ${vcity} (${fmtOff(vo)})`}
+  $('lEN').setAttribute('aria-pressed',lang==='en');$('lLV').setAttribute('aria-pressed',lang==='lv');
+  if(vo!==null){const g=mkGroup(vo,t);$('you').textContent=T('you')(two(g.h)+':'+two(g.mi),vc,fmtOff(vo))}
   const nye=$('nye');
   if(S.ny){
     const N=S.live.length,c={old:0,new:0,cele:0};S.live.forEach(g=>c[g.cat]++);
     const reached=c.new+c.cele;
-    let h=reached?`${S.ny} has reached ${reached} of ${N} time zones`:(S.next?`${S.ny} begins in ${esc(S.next.cities[0]?.name||fmtOff(S.next.off))} in ${fmtDur(S.next.until)}`:'');
+    const h=reached?T('nyReached')(S.ny,reached,N):(S.next?T('nyBegins')(S.ny,esc(S.next.cities[0]?.dn||fmtOff(S.next.off)),fmtDur(S.next.until)):'');
     let you='';
-    if(vo!==null){const ms=Date.UTC(S.ny,0,1)-vo*60000-t;you=ms>0?`Your new year in ${esc(vcity)}: in <b>${fmtDur(ms)}</b>`:ms>-3600000?`Happy ${S.ny}! ${esc(vcity)} is celebrating now.`:`${esc(vcity)} is already in ${S.ny}.`}
-    nye.innerHTML=`<h2>${h}</h2><div class="prog" role="img" aria-label="${c.old} zones in ${S.ny-1}, ${c.cele} celebrating, ${c.new} in ${S.ny}"><i style="width:${c.new/N*100}%;background:var(--gold)"></i><i style="width:${c.cele/N*100}%;background:var(--pink)"></i><i style="width:${c.old/N*100}%;background:var(--blue)"></i></div><p>${you}</p>`;
+    if(vo!==null){const ms=Date.UTC(S.ny,0,1)-vo*60000-t;you=ms>0?T('nyYou')(esc(vc),fmtDur(ms)):ms>-3600000?T('nyHappy')(S.ny,esc(vc)):T('nyAlready')(S.ny,esc(vc))}
+    nye.innerHTML=`<h2>${h}</h2><div class="prog" role="img" aria-label="${esc(T('progA')(c.old,c.cele,c.new,S.ny))}"><i style="width:${c.new/N*100}%;background:var(--gold)"></i><i style="width:${c.cele/N*100}%;background:var(--pink)"></i><i style="width:${c.old/N*100}%;background:var(--blue)"></i></div><p>${you}</p>`;
     nye.hidden=false;
-    $('nowH').textContent='Celebrating now';
+    $('nowH').textContent=T('celeH');
     const cel=S.live.filter(g=>g.cat==='cele');
-    $('nowList').innerHTML=cel.length?cel.map(g=>rowHTML(g,'cele')).join(''):`<p class="soon">No one yet. First to celebrate: ${esc(S.next?cityList(S.next,3):'')}.</p>`;
-    $('next').innerHTML=S.next?`Next to celebrate: <b>${fmtOff(S.next.off)}</b> in <b>${fmtDur(S.next.until)}</b> — ${cityList(S.next,6)}`:`Every time zone is in ${S.ny}.`;
-    $('legH').textContent=`New Year's Eve ${S.ny-1} → ${S.ny}`;
-    $('legend').innerHTML=`${sw('old')}<span>Still ${S.ny-1}</span><span>${c.old} zones</span>${sw('cele')}<span>Celebrating now<small>first hour of 1 January</small></span><span>${c.cele} zone${c.cele===1?'':'s'}</span>${sw('new')}<span>Already ${S.ny}</span><span>${c.new} zones</span>`;
+    $('nowList').innerHTML=cel.length?cel.map(g=>rowHTML(g,'cele')).join(''):`<p class="soon">${T('noneYet')(S.next?cityList(S.next,3):'')}</p>`;
+    $('next').innerHTML=S.next?T('nextCele')(fmtOff(S.next.off),fmtDur(S.next.until),cityList(S.next,6)):T('allIn')(S.ny);
+    $('legH').textContent=T('legNye')(S.ny-1,S.ny);
+    $('legend').innerHTML=`${sw('old')}<span>${T('still')(S.ny-1)}</span><span>${T('zones')(c.old)}</span>${sw('cele')}<span>${T('celeH')}<small>${T('firstHour')}</small></span><span>${T('zones')(c.cele)}</span>${sw('new')}<span>${T('already')(S.ny)}</span><span>${T('zones')(c.new)}</span>`;
     $('soon').innerHTML='';
   }else{
     nye.hidden=true;
-    $('nowH').textContent='Midnight now';
-    const m=S.live.filter(g=>g.mid);
-    $('nowList').innerHTML=m.map(g=>rowHTML(g,'mid')).join('');
-    $('next').innerHTML=S.next?`Next midnight: <b>${fmtOff(S.next.off)}</b> in <b>${fmtDur(S.next.until)}</b> — ${cityList(S.next,6)}`:'';
-    $('legH').textContent='Dates on Earth right now';
-    const by=[0,1,2].map(r=>S.live.filter(g=>Math.min(2,g.rank)===r)).filter(a=>a.length);
-    const desc=['newest date, already past midnight','previous date, midnight still to come','two dates back, beside the date line'];
-    $('legend').innerHTML=by.map(a=>{const r=Math.min(2,a[0].rank);return `${sw('r'+r)}<span>${fmtDay(a[0].day)}<small>${desc[r]}</small></span><span>${a.length} zone${a.length>1?'s':''}</span>`}).join('')+
-      `<i style="border:2px solid #fff;box-shadow:0 0 0 3px rgba(56,198,201,.45)"></i><span>Bright outline<small>zones in their midnight hour, 00:00–00:59</small></span><span></span>`;
+    $('nowH').textContent=T('midH');
+    $('nowList').innerHTML=S.live.filter(g=>g.mid).map(g=>rowHTML(g,'mid')).join('');
+    $('next').innerHTML=S.next?T('nextMid')(fmtOff(S.next.off),fmtDur(S.next.until),cityList(S.next,6)):'';
+    $('legH').textContent=T('legH');
+    const by=[0,1,2].map(r=>S.live.filter(g=>Math.min(2,g.rank)===r)).filter(a=>a.length),desc=T('desc');
+    $('legend').innerHTML=by.map(a=>{const r=Math.min(2,a[0].rank);return `${sw('r'+r)}<span>${esc(fmtDay(a[0].day))}<small>${desc[r]}</small></span><span>${T('zones')(a.length)}</span>`}).join('')+
+      `<i style="border:2px solid #fff;box-shadow:0 0 0 3px rgba(56,198,201,.45)"></i><span>${T('outline')}<small>${T('outlineS')}</small></span><span></span>`;
     const Y=u.getUTCFullYear(),days=Math.ceil((Date.UTC(Y,11,31)-t)/86400000);
-    $('soon').innerHTML=`New Year's Eve mode switches on by itself on 31 December${days>0?` (in ${days} day${days>1?'s':''})`:''}.<br><button id="bNye2">Preview New Year's Eve</button>`;
+    $('soon').innerHTML=`${T('soon')(days)}<br><button id="bNye2">${T('previewBtn')}</button>`;
   }
   if(dayNight){const sp=sunPos(t),mp=moonPos(t);
-    $('legend').insertAdjacentHTML('beforeend',`<i class="dn"></i><span>Day and night<small>lighter: daylight · darker: night · soft edge: twilight</small></span><span></span><i class="sun"></i><span>Sun overhead<small>${fmtLat(sp.lat)}, ${fmtLon(sp.lon)}</small></span><span></span><i class="moon"></i><span>Moon overhead<small>${fmtLat(mp.lat)}, ${fmtLon(mp.lon)} · ${Math.round(mp.frac*100)}% lit, ${mp.waxing?'waxing':'waning'}</small></span><span></span>`)}
+    $('legend').insertAdjacentHTML('beforeend',`<i class="dn"></i><span>${T('dnLeg')}<small>${T('dnLegS')}</small></span><span></span><i class="sun"></i><span>${T('sunOver')}<small>${fmtLat(sp.lat)}, ${fmtLon(sp.lon)}</small></span><span></span><i class="moon"></i><span>${T('moonOver')}<small>${fmtLat(mp.lat)}, ${fmtLon(mp.lon)} · ${T('lit')(Math.round(mp.frac*100),mp.waxing)}</small></span><span></span>`)}
   const sol=solar(t);
-  $('solar').innerHTML=`Solar midnight is at <b style="color:var(--red)">${fmtLon(sol.lon)}</b> now, moving west 15° an hour. Today the Sun runs ${Math.abs(sol.eot).toFixed(1)} min ${sol.eot>=0?'ahead of':'behind'} clock-average time.`;
+  $('solar').innerHTML=T('solarTxt')(fmtLon(sol.lon),num(Math.abs(sol.eot),1),sol.eot>=0);
+  renderSun(t);
   /* map card for a tapped zone */
   const card=$('card');
   if(sel>=0&&S.zi[sel]){const g=S.zi[sel];
-    const nxt=S.ny&&g.cat==='old'?`${S.ny} arrives in ${fmtDur(g.until)}`:S.ny&&g.cat==='cele'?`Celebrating ${S.ny} now`:`Next midnight in ${fmtDur((g.day+1)*86400000-g.off*60000-t)}`;
-    card.innerHTML=`<button class="x" aria-label="Close">×</button><b>${fmtOff(g.off)}</b> · ${two(g.h)}:${two(g.mi)} · ${fmtDay(g.day)}<p>${cityList(g,10)}</p><p>${nxt}</p>`;card.hidden=false;
+    const nxt=S.ny&&g.cat==='old'?T('arrives')(S.ny,fmtDur(g.until)):S.ny&&g.cat==='cele'?T('celeCard')(S.ny):T('nextMidIn')(fmtDur((g.day+1)*86400000-g.off*60000-t));
+    card.innerHTML=`<button class="x" aria-label="${esc(T('close'))}">×</button><b>${fmtOff(g.off)}</b> · ${two(g.h)}:${two(g.mi)} · ${esc(fmtDay(g.day))}<p>${cityList(g,10)}</p><p>${nxt}</p>`;card.hidden=false;
   }else card.hidden=true;
   /* toast when the viewer's own zone celebrates */
   const toast=$('toast');
-  if(S.ny&&vo!==null){const g=S.groups.find(x=>x.off===vo);if(g&&g.cat==='cele'){toast.textContent=`Happy New Year ${S.ny}!`;toast.hidden=false}else toast.hidden=true}else toast.hidden=true;
+  if(S.ny&&vo!==null){const g=S.groups.find(x=>x.off===vo);if(g&&g.cat==='cele'){toast.textContent=T('toast')(S.ny);toast.hidden=false}else toast.hidden=true}else toast.hidden=true;
   $('bLive').classList.toggle('on',live);
   $('bSpeed').textContent=speed+'×';
   $('bNye').classList.toggle('on',!!S.ny);
   $('bFollow').setAttribute('aria-pressed',V.follow);
   let stat='';
   if(S.ny){const r=S.live.filter(g=>g.cat!=='old').length,ce=S.live.find(g=>g.cat==='cele');
-    stat=r?`${S.ny} in ${r} of ${S.live.length} zones`+(ce?` · ${ce.cities[0]?.name||fmtOff(ce.off)} celebrating`:''):(S.next?`${S.ny} begins in ${fmtDur(S.next.until)}`:'');}
-  else{const m=S.live.filter(g=>g.mid).sort((a,b)=>a.mi-b.mi)[0];if(m)stat=`Midnight now: ${m.cities[0]?m.cities[0].name+' · ':''}${fmtOff(m.off)}`}
+    stat=r?T('statNy')(S.ny,r,S.live.length,ce?(ce.cities[0]?.dn||fmtOff(ce.off)):''):(S.next?T('statBegins')(S.ny,fmtDur(S.next.until)):'');}
+  else{const m=S.live.filter(g=>g.mid).sort((a,b)=>a.mi-b.mi)[0];if(m)stat=T('statMid')((m.cities[0]?m.cities[0].dn+' · ':'')+fmtOff(m.off))}
   $('stat').textContent=stat;
   if(hov>=0)placeTip();
   measureObst();
 }
+function applyLang(){
+  document.documentElement.lang=lang;document.title=T('docTitle');
+  dayFmt=new Intl.DateTimeFormat(lang==='lv'?'lv':'en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
+  for(const c of CITIES)c.dn=pn(c.name);
+  for(const c of CAPS){c.dn=pn(c.name);c.w=0}
+  document.querySelectorAll('[data-t]').forEach(e=>{const v=T(e.dataset.t);if(typeof v==='string')e.textContent=v});
+  document.querySelectorAll('[data-ta]').forEach(e=>e.setAttribute('aria-label',T(e.dataset.ta)));
+  document.querySelectorAll('[data-tt]').forEach(e=>e.title=T(e.dataset.tt));
+  $('h1').innerHTML=`${esc(T('t1'))} <i>${esc(T('t2'))}</i>`;
+  $('note').innerHTML=T('note');
+  if(sunIdx<0)initSunCity();
+  fillSunSelect();dirtyAll();
+}
+function setLang(l){lang=l;try{localStorage.setItem('midnight-lang',l)}catch(e){}applyLang()}
 
 /* ---------- loop ---------- */
 let baseDirty=true,panelDirty=true,lastKey='',lastSec=-1,lastBase=0,lastPanel=0,lastTs=0;
@@ -598,6 +762,7 @@ function dirtyAll(){baseDirty=true;panelDirty=true;lastSec=-1}
 function frame(ts){
   const dt=Math.min(.05,(ts-(lastTs||ts))/1000);lastTs=ts;
   if(Z&&W){
+    if(lastFast&&!isFast())baseDirty=true;
     const t=now(),sec=Math.floor(t/1000);
     if(sec!==lastSec){st=compute(t);lastSec=sec;panelDirty=true;if(st.key!==lastKey){lastKey=st.key;baseDirty=true}}
     if(V.follow){const l=solar(t).lon;let d=l-V.cx;d=((d+540)%360)-180;if(Math.abs(d)*V.s>.75){V.cx=l;clampV();baseDirty=true}}
@@ -610,7 +775,7 @@ function frame(ts){
 
 /* ---------- interaction ---------- */
 function zoomAt(px,py,f){
-  const wx=V.cx+(px-W/2)/V.s,wy=V.cy+(py-H/2)/V.s;V.s*=f;V.fitted=false;clampV();
+  moving=performance.now();const wx=V.cx+(px-W/2)/V.s,wy=V.cy+(py-H/2)/V.s;V.s*=f;V.fitted=false;clampV();
   V.cx=wx-(px-W/2)/V.s;V.cy=wy-(py-H/2)/V.s;clampV();baseDirty=true;
 }
 function centreOn(lon){V.follow=false;userFollow=true;V.cx=lon;clampV();baseDirty=true;panelDirty=true}
@@ -630,9 +795,9 @@ mapEl.addEventListener('pointerdown',e=>{
 mapEl.addEventListener('pointermove',e=>{
   if(!ptr.has(e.pointerId)||!g0)return;const p=rel(e);ptr.set(e.pointerId,p);
   if(g0.pinch&&ptr.size>=2){const[a,b]=[...ptr.values()];const d=Math.hypot(a.x-b.x,a.y-b.y)||1,mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
-    V.s=g0.s*d/g0.d;V.fitted=false;clampV();V.cx=g0.wx-(mx-W/2)/V.s;V.cy=g0.wy-(my-H/2)/V.s;clampV();baseDirty=true;return}
+    moving=performance.now();V.s=g0.s*d/g0.d;V.fitted=false;clampV();V.cx=g0.wx-(mx-W/2)/V.s;V.cy=g0.wy-(my-H/2)/V.s;clampV();baseDirty=true;return}
   if(!g0.pinch){const dx=p.x-g0.x,dy=p.y-g0.y;g0.moved=Math.max(g0.moved,Math.hypot(dx,dy));
-    if(g0.moved>6){if(V.follow){V.follow=false;userFollow=true;panelDirty=true}V.cx=g0.cx-dx/V.s;V.cy=g0.cy-dy/V.s;clampV();baseDirty=true}}
+    if(g0.moved>6){if(V.follow){V.follow=false;userFollow=true;panelDirty=true}moving=performance.now();V.cx=g0.cx-dx/V.s;V.cy=g0.cy-dy/V.s;clampV();baseDirty=true}}
 });
 function up(e){
   if(!ptr.has(e.pointerId))return;const p=rel(e);ptr.delete(e.pointerId);
@@ -647,7 +812,7 @@ mapEl.addEventListener('pointerup',up);mapEl.addEventListener('pointercancel',up
 mapEl.addEventListener('wheel',e=>{e.preventDefault();const p=rel(e);zoomAt(p.x,p.y,Math.exp(-e.deltaY*(e.deltaMode?.05:.0016)))},{passive:false});
 mapEl.addEventListener('keydown',e=>{
   const m={ArrowLeft:[-40,0],ArrowRight:[40,0],ArrowUp:[0,-40],ArrowDown:[0,40]}[e.key];
-  if(m){V.follow=false;userFollow=true;V.cx+=m[0]/V.s;V.cy+=m[1]/V.s;clampV();baseDirty=true;panelDirty=true;e.preventDefault()}
+  if(m){moving=performance.now();V.follow=false;userFollow=true;V.cx+=m[0]/V.s;V.cy+=m[1]/V.s;clampV();baseDirty=true;panelDirty=true;e.preventDefault()}
   else if(e.key==='+'||e.key==='=')zoomAt(W/2,H/2,1.5);else if(e.key==='-')zoomAt(W/2,H/2,1/1.5);
 });
 $('bIn').onclick=()=>zoomAt(W/2,H/2,1.6);
@@ -668,13 +833,16 @@ $('cLocal').onclick=()=>setClock(false);
 $('cUTC').onclick=()=>setClock(true);
 function setDN(v){dayNight=v;try{localStorage.setItem('midnight-daynight',v?'1':'0')}catch(e){}lastKey='';baseDirty=true;panelDirty=true}
 $('bDN').onclick=()=>setDN(!dayNight);$('vTZ').onclick=()=>setDN(false);$('vDN').onclick=()=>setDN(true);
+$('lEN').onclick=()=>setLang('en');$('lLV').onclick=()=>setLang('lv');
+$('sunCity').onchange=e=>{sunIdx=+e.target.value;try{localStorage.setItem('midnight-suncity',CITIES[sunIdx].name)}catch(x){}panelDirty=true};
 function setInfo(o){$('app').classList.toggle('open',o);const pn=$('panel');$('bInfo').setAttribute('aria-expanded',o);$('bInfo').classList.toggle('on',o);pn.setAttribute('aria-hidden',!o);pn.inert=!o;if(o)pn.scrollTop=0;panelDirty=true}
 $('bInfo').onclick=()=>setInfo(!$('app').classList.contains('open'));
 setInfo($('app').classList.contains('open'));
+applyLang();
 const tip=$('tip');let tipP=null,lastHov=0;
 function placeTip(){
   const g=hov>=0&&st?st.zi[hov]:null;if(!g||!tipP){tip.hidden=true;return}
-  tip.innerHTML=`<b>${fmtOff(g.off)} · ${two(g.h)}:${two(g.mi)}</b> · ${fmtDay(g.day)}<br>${cityList(g,5)}`;tip.hidden=false;
+  tip.innerHTML=`<b>${fmtOff(g.off)} · ${two(g.h)}:${two(g.mi)}</b> · ${esc(fmtDay(g.day))}<br>${cityList(g,5)}`;tip.hidden=false;
   const w=tip.offsetWidth,h=tip.offsetHeight;let x=tipP.x+16,y=tipP.y+18;
   if(x+w>W-8)x=tipP.x-w-12;if(y+h>H-8)y=tipP.y-h-12;
   tip.style.transform=`translate(${Math.max(4,x)}px,${Math.max(4,y)}px)`;
@@ -701,7 +869,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{baseDirty
 
 /* ---------- load data ---------- */
 (async()=>{
-  let got=0;const show=()=>{$('load').textContent=`Loading map · ${Math.round(got/1024)} KB`};
+  let got=0;const show=()=>{$('load').textContent=T('loadKB')(Math.round(got/1024))};
   async function load(url){
     const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);
     if(!r.body||!r.body.getReader)return r.json();
@@ -713,16 +881,19 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{baseDirty
   try{
     const[zt,wt]=await Promise.all([load('zones.json'),load('world.json')]);
     const ZA=arcsOf(zt),WA=arcsOf(wt);
-    Z=zt.objects.zones.geometries.map(g=>{const f=fillPath(ZA,[g]);const set=new Set();for(const poly of polys(g))for(const ring of poly)for(const i of ring)set.add(i<0?~i:i);return{id:g.properties.id,lp:g.properties.lp,P:f.P,area:f.area,O:meshPath(ZA,i=>set.has(i))}});
-    zMesh=meshPath(ZA);
-    const LG=wt.objects.land.geometries,landSet=new Set(),bSet=new Set();landP=fillPath(WA,LG).P;
+    const ZAs=LODT.map(t=>t?simplifyArcs(ZA,t):ZA),WAs=LODT.map(t=>t?simplifyArcs(WA,t):WA);
+    Z=zt.objects.zones.geometries.map(g=>{const f=fillPath(ZA,[g]);const set=new Set();for(const poly of polys(g))for(const ring of poly)for(const i of ring)set.add(i<0?~i:i);
+      const PL=ZAs.map((A,l)=>l?fillPath(A,[g]).P:f.P);return{id:g.properties.id,lp:g.properties.lp,P:f.P,PL,area:f.area,OL:ZAs.map(A=>meshPath(A,i=>set.has(i)))}});
+    zMeshL=ZAs.map(A=>meshPath(A));
+    const LG=wt.objects.land.geometries,landSet=new Set(),bSet=new Set();landL=WAs.map(A=>fillPath(A,LG).P);
     for(const g of LG)for(const poly of polys(g))for(const ring of poly)for(const i of ring)landSet.add(i<0?~i:i);
     for(const g of wt.objects.borders.geometries){const ls=g.type==='LineString'?[g.arcs]:g.type==='MultiLineString'?g.arcs:[];for(const l of ls)for(const i of l)bSet.add(i<0?~i:i)}
-    coastP=meshPath(WA,i=>landSet.has(i));bordP=meshPath(WA,i=>bSet.has(i)&&!landSet.has(i));
+    coastL=WAs.map(A=>meshPath(A,i=>landSet.has(i)));bordL=WAs.map(A=>meshPath(A,i=>bSet.has(i)&&!landSet.has(i)));
+    buildZoneRaster();
     $('load').remove();
     st=compute(now());if(V.follow){V.cx=solar(st.t).lon;clampV()}
     dirtyAll();
-  }catch(err){$('load').textContent='The map data could not be loaded. Reload the page to try again.'}
+  }catch(err){console.error(err);$('load').textContent=T('loadErr')}
 })();
 requestAnimationFrame(frame);
 }
